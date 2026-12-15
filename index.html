@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -127,10 +127,10 @@
 <body>
 
 <header class="top">
-  <div class="logo"><span class="spark">â—†</span> CLE QUEST ARENA</div>
+  <div class="logo"><span class="spark">◆</span> CLE QUEST ARENA</div>
   <div style="display:flex; gap:8px; align-items:center">
-    <div class="chip" id="playerChip">Lv <b>1</b> Â· <b>0</b> XP</div>
-    <button class="iconbtn" id="muteBtn" title="Sound on/off">ðŸ”Š</button>
+    <div class="chip" id="playerChip">Lv <b>1</b> · <b>0</b> XP</div>
+    <button class="iconbtn" id="muteBtn" title="Sound on/off">🔊</button>
   </div>
 </header>
 
@@ -142,16 +142,16 @@
       <p>You're a stickman fighter. Every right answer lands a hit, every wrong one leaves you open &mdash; block in time and you'll survive. Beat all ten subjects.</p>
       <div class="mini" style="margin-bottom:6px">Pick your fighter color</div>
       <div class="swatches" id="swatches"></div>
-      <div class="row"><button class="btn big" id="playBtn">âš” Fight</button></div>
+      <div class="row"><button class="btn big" id="playBtn">⚔ Fight</button></div>
     </div>
-    <p class="footer-note">Keyboard: <kbd>1</kbd>â€“<kbd>4</kbd> answer Â· <kbd>Space</kbd> block / continue</p>
+    <p class="footer-note">Keyboard: <kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Space</kbd> block / continue</p>
   </section>
 
   <!-- LEVELS -->
   <section class="screen" id="screen-levels">
     <div class="sectionHead"><h2>Choose your opponent</h2><span class="hint">11 STEM C</span></div>
     <div class="levels" id="levelGrid"></div>
-    <div class="row" style="margin-top:22px"><button class="btn ghost" id="backHome1">â† Home</button></div>
+    <div class="row" style="margin-top:22px"><button class="btn ghost" id="backHome1">← Home</button></div>
   </section>
 
   <!-- BATTLE -->
@@ -175,7 +175,7 @@
       <div class="qcount"><span id="qcount"></span><span id="roundInfo"></span></div>
       <h3 class="qtext" id="qText"></h3>
       <div class="answers" id="answers"></div>
-      <div class="blockPrompt" id="blockPrompt">ðŸ›¡ SPACE TO BLOCK!</div>
+      <div class="blockPrompt" id="blockPrompt">🛡 SPACE TO BLOCK!</div>
       <div class="feedback" id="feedback"></div>
     </div>
   </section>
@@ -183,9 +183,9 @@
   <!-- RESULT -->
   <section class="screen" id="screen-result">
     <div class="resultWrap">
-      <div class="resultEmoji" id="resEmoji">ðŸ</div>
+      <div class="resultEmoji" id="resEmoji">🏁</div>
       <h2 class="resultTitle" id="resTitle">Victory</h2>
-      <div class="bigStars" id="resStars">â˜†â˜†â˜†</div>
+      <div class="bigStars" id="resStars">☆☆☆</div>
       <div class="stats">
         <div class="stat"><b id="resScore">0</b><span>Score</span></div>
         <div class="stat"><b id="resAcc">0%</b><span>Accuracy</span></div>
@@ -193,7 +193,7 @@
         <div class="stat"><b id="resXP">0</b><span>Total XP</span></div>
       </div>
       <div class="row">
-        <button class="btn" id="againBtn">â†» Fight again</button>
+        <button class="btn" id="againBtn">↻ Fight again</button>
         <button class="btn ghost" id="levelsBtn">Choose another opponent</button>
       </div>
     </div>
@@ -207,98 +207,122 @@
 
 /* ================= DATA ================= */
 const LEVELS = [
-  { id:"GENS", name:"Gen. Science", icon:"ðŸ§¬", color:"#22d3ee", boss:true, desc:"Q3 Midterm: cellular respiration, ATP, cells & more", qs:[
+  { id:"GENS", name:"Gen. Science", icon:"🧬", color:"#22d3ee", boss:true, desc:"Q3 Midterm: cellular respiration, ATP, cells & more", qs:[
     { q:"Where does glycolysis take place?", o:["Mitochondrial matrix","Cytosol","Inner mitochondrial membrane","Intermembrane space"], a:1, e:"Glycolysis is the only stage of respiration that happens in the cytosol, outside the mitochondrion." },
-    { q:"Net ATP yield of glycolysis per glucose?", o:["0","2","4","32"], a:1, e:"2 ATP are invested, 4 are produced in the payoff phase â†’ net 2 ATP, plus 2 NADH and 2 pyruvate." },
+    { q:"Net ATP yield of glycolysis per glucose?", o:["0","2","4","32"], a:1, e:"2 ATP are invested, 4 are produced in the payoff phase → net 2 ATP, plus 2 NADH and 2 pyruvate." },
     { q:"What happens in the energy-investment phase of glycolysis?", o:["4 ATP are made","NADH is oxidized","Glucose is split after 2 ATP are used","Pyruvate enters the Krebs cycle"], a:2, e:"Two ATP phosphorylate glucose into fructose-1,6-bisphosphate, which is then split into two 3-carbon molecules (DHAP and G3P)." },
-    { q:"Role of G3P in glycolysis?", o:["It is the final product","It is oxidized into 1,3-BPG, producing NADH","It accepts electrons at the ETC","It is the enzyme that makes ATP"], a:1, e:"Each glucose makes two G3P; as they oxidize to 1,3-BPG, NADâº is reduced to NADH." },
-    { q:"Pyruvate oxidation converts pyruvate intoâ€¦", o:["Glucose + ADP","Citrate + FADHâ‚‚","Lactic acid only","Acetyl-CoA + COâ‚‚ + NADH"], a:3, e:"In the mitochondrial matrix: pyruvate â†’ acetyl-CoA + 1 COâ‚‚ + 1 NADH (per pyruvate)." },
-    { q:"The Krebs cycle begins when acetyl-CoA joinsâ€¦", o:["Oxaloacetate","Thiamine","Pyruvate","Oxygen"], a:0, e:"Acetyl-CoA + oxaloacetate â†’ citrate. Oxaloacetate is regenerated at the end of the cycle." },
-    { q:"Per one acetyl-CoA, the Krebs cycle producesâ€¦", o:["3 NADH, 1 FADHâ‚‚, 1 ATP, 2 COâ‚‚","1 NADH, 1 FADHâ‚‚, 2 ATP","2 NADH, 2 ATP, 0 COâ‚‚","4 ATP only"], a:0, e:"Per glucose (two turns): 6 NADH, 2 FADHâ‚‚, 2 ATP, 4 COâ‚‚." },
-    { q:"In the ETC, what is the final electron acceptor?", o:["NADâº","Water","Oxygen","ATP synthase"], a:2, e:"Oxygen accepts electrons and protons to form water. Without Oâ‚‚, the chain backs up." },
-    { q:"Chemiosmosis produces ATP whenâ€¦", o:["Electrons pass from NADH to FADHâ‚‚","Glucose is split","Pyruvate is oxidized","Protons flow back through ATP synthase into the matrix"], a:3, e:"The proton gradient (high Hâº in the intermembrane space) drives ATP synthase to phosphorylate ADP." },
-    { q:"Which carriers deliver electrons to the ETC?", o:["ATP and ADP","NADH and FADHâ‚‚","COâ‚‚ and Oâ‚‚","Pyruvate and glucose"], a:1, e:"FADHâ‚‚ enters later, so it yields slightly less ATP than NADH." },
-    { q:"Which best distinguishes photosynthesis from cellular respiration?", o:["Photosynthesis releases ATP; respiration stores it","Only respiration uses an ETC","Photosynthesis is anabolic (builds glucose with light, COâ‚‚, Hâ‚‚O); respiration is catabolic (breaks glucose with Oâ‚‚ for ATP)","They occur in the same organelles"], a:2, e:"They are roughly reverse processes: chloroplasts vs mitochondria." },
-    { q:"Difference between phosphorylation and hydrolysis?", o:["They are the same","Phosphorylation adds a phosphate group; hydrolysis breaks a bond using water","Phosphorylation only happens in the nucleus","Hydrolysis adds ATP"], a:1, e:"ADP + Pi â†’ ATP is phosphorylation; ATP + Hâ‚‚O â†’ ADP + Pi is hydrolysis." },
+    { q:"Role of G3P in glycolysis?", o:["It is the final product","It is oxidized into 1,3-BPG, producing NADH","It accepts electrons at the ETC","It is the enzyme that makes ATP"], a:1, e:"Each glucose makes two G3P; as they oxidize to 1,3-BPG, NAD⁺ is reduced to NADH." },
+    { q:"Pyruvate oxidation converts pyruvate into…", o:["Glucose + ADP","Citrate + FADH₂","Lactic acid only","Acetyl-CoA + CO₂ + NADH"], a:3, e:"In the mitochondrial matrix: pyruvate → acetyl-CoA + 1 CO₂ + 1 NADH (per pyruvate)." },
+    { q:"The Krebs cycle begins when acetyl-CoA joins…", o:["Oxaloacetate","Thiamine","Pyruvate","Oxygen"], a:0, e:"Acetyl-CoA + oxaloacetate → citrate. Oxaloacetate is regenerated at the end of the cycle." },
+    { q:"Per one acetyl-CoA, the Krebs cycle produces…", o:["3 NADH, 1 FADH₂, 1 ATP, 2 CO₂","1 NADH, 1 FADH₂, 2 ATP","2 NADH, 2 ATP, 0 CO₂","4 ATP only"], a:0, e:"Per glucose (two turns): 6 NADH, 2 FADH₂, 2 ATP, 4 CO₂." },
+    { q:"In the ETC, what is the final electron acceptor?", o:["NAD⁺","Water","Oxygen","ATP synthase"], a:2, e:"Oxygen accepts electrons and protons to form water. Without O₂, the chain backs up." },
+    { q:"Chemiosmosis produces ATP when…", o:["Electrons pass from NADH to FADH₂","Glucose is split","Pyruvate is oxidized","Protons flow back through ATP synthase into the matrix"], a:3, e:"The proton gradient (high H⁺ in the intermembrane space) drives ATP synthase to phosphorylate ADP." },
+    { q:"Which carriers deliver electrons to the ETC?", o:["ATP and ADP","NADH and FADH₂","CO₂ and O₂","Pyruvate and glucose"], a:1, e:"FADH₂ enters later, so it yields slightly less ATP than NADH." },
+    { q:"Which best distinguishes photosynthesis from cellular respiration?", o:["Photosynthesis releases ATP; respiration stores it","Only respiration uses an ETC","Photosynthesis is anabolic (builds glucose with light, CO₂, H₂O); respiration is catabolic (breaks glucose with O₂ for ATP)","They occur in the same organelles"], a:2, e:"They are roughly reverse processes: chloroplasts vs mitochondria." },
+    { q:"Difference between phosphorylation and hydrolysis?", o:["They are the same","Phosphorylation adds a phosphate group; hydrolysis breaks a bond using water","Phosphorylation only happens in the nucleus","Hydrolysis adds ATP"], a:1, e:"ADP + Pi → ATP is phosphorylation; ATP + H₂O → ADP + Pi is hydrolysis." },
     { q:"Why is ATP the cell's energy currency?", o:["It stores all the cell's DNA","It is the most abundant molecule","It cannot be recycled","Its hydrolysis releases usable energy and it is easily regenerated"], a:3, e:"ATP couples exergonic and endergonic reactions to power transport, synthesis and movement." },
-    { q:"Which unifying theme explains why the digestive, circulatory and respiratory systems work together?", o:["Coordination of related parts / interdependence of systems","Evolution by natural selection","Randomness of life","Isolation of organ systems"], a:0, e:"Structureâ€“function and interdependence keep the organism in balance (homeostasis)." },
+    { q:"Which unifying theme explains why the digestive, circulatory and respiratory systems work together?", o:["Coordination of related parts / interdependence of systems","Evolution by natural selection","Randomness of life","Isolation of organ systems"], a:0, e:"Structure–function and interdependence keep the organism in balance (homeostasis)." },
     { q:"How do plant cells obtain nutrients differently from animal cells?", o:["Plants do not need energy","Animals photosynthesize","Plants make glucose by photosynthesis; animals ingest and digest food","Plants only absorb oxygen"], a:2, e:"Plants use chloroplasts; animals digest food. Both then carry out respiration." },
     { q:"Where do the four stages of aerobic respiration take place?", o:["All in the cytosol","Glycolysis in the cytosol; pyruvate oxidation and Krebs in the matrix; ETC on the inner membrane","All in the nucleus","Glycolysis in the matrix; the rest in the cytosol"], a:1, e:"Location matters: only the ETC sits on the inner mitochondrial membrane." },
-    { q:"Net products per glucose molecule?", o:["~2 ATP only","~30â€“32 ATP, 10 NADH, 2 FADHâ‚‚ and 6 COâ‚‚","4 ATP and 2 COâ‚‚","32 ATP and 6 Oâ‚‚"], a:1, e:"Glycolysis 2 + Krebs 2 + ~26â€“28 from the ETC." },
-    { q:"Why does the ETC stop working without oxygen?", o:["Oxygen is the final electron acceptor, so NADH cannot be re-oxidized","Oxygen makes ATP directly","Without Oâ‚‚, glucose cannot be split","Oxygen destroys ATP synthase"], a:0, e:"No Oâ‚‚ means electrons pile up, the proton gradient collapses and ATP production stops." }
+    { q:"Net products per glucose molecule?", o:["~2 ATP only","~30–32 ATP, 10 NADH, 2 FADH₂ and 6 CO₂","4 ATP and 2 CO₂","32 ATP and 6 O₂"], a:1, e:"Glycolysis 2 + Krebs 2 + ~26–28 from the ETC." },
+    { q:"Why does the ETC stop working without oxygen?", o:["Oxygen is the final electron acceptor, so NADH cannot be re-oxidized","Oxygen makes ATP directly","Without O₂, glucose cannot be split","Oxygen destroys ATP synthase"], a:0, e:"No O₂ means electrons pile up, the proton gradient collapses and ATP production stops." },
+    { q:"Vaccines teach the immune system to recognize foreign markers called…", o:["Antibodies","Antigens","Hormones","Pathogens"], a:1, e:"Antigens are foreign markers the immune system recognizes; antibodies are what it produces against them." },
+    { q:"Which sequence describes how vaccines work?", o:["Memory cells are formed → vaccine enters → immune response → fight future infections","Vaccine enters the body → immune system responds → memory cells are formed → body fights future infections","Immune response → vaccine enters → memory cells → infection","Vaccine enters → memory cells → immune response → infection"], a:1, e:"From the Vaccines lesson: the vaccine introduces a harmless component, the immune system responds, memory cells form, and future infections are fought faster." },
+    { q:"Which statement about vaccines is TRUE?", o:["They usually treat an existing infection","They prepare the immune system before exposure to a pathogen","They replace the lymphatic system","They contain live pathogens that always cause disease"], a:1, e:"The lesson notes vaccines do not usually treat existing infections; they prevent or reduce the severity of future ones." },
+    { q:"The lymphatic system is best described as…", o:["A network of vessels, organs and tissues that helps protect the body from disease, part of the immune system","A set of muscles that pumps blood","The glands that release hormones only","A part of the nervous system"], a:0, e:"Vaccines show how the immune and lymphatic systems work together." },
+    { q:"When the body is too warm it sweats; when it is too cold it shivers. What are these called?", o:["Voluntary habits","Responses that maintain homeostasis","Hormone injections","Reflexes that only the endocrine system controls"], a:1, e:"Sweating cools the body and shivering generates heat - both keep the internal environment stable (homeostasis)." },
+    { q:"Which is MITIGATION of climate change rather than adaptation?", o:["Restoring mangroves","Planting and protecting trees and reducing fossil fuels","Preparing communities for floods","Using crops suited to local conditions"], a:1, e:"Mitigation addresses the causes of climate change; adaptation helps people and ecosystems cope with its impacts." }
   ]},
-  { id:"CHEM", name:"Chem. 1", icon:"ðŸ§ª", color:"#a78bfa", desc:"Isotopes, atomic mass, molar mass, % composition, formulas", qs:[
-    { q:"One mole of any substance contains aboutâ€¦", o:["6.02 Ã— 10Â²Â³ particles","3.14 Ã— 10â¸ particles","1,000 particles","9.8 Ã— 10Â²Â³ particles"], a:0, e:"Avogadro's number, 6.022 Ã— 10Â²Â³." },
-    { q:"Molar mass of Hâ‚‚O? (H = 1.01, O = 16.00)", o:["17.01 g/mol","18.02 g/mol","16.00 g/mol","34.03 g/mol"], a:1, e:"2(1.01) + 16.00 = 18.02 g/mol." },
-    { q:"How many moles are in 36.04 g of Hâ‚‚O?", o:["1 mol","2 mol","0.5 mol","18 mol"], a:1, e:"n = m / M = 36.04 / 18.02 = 2 mol." },
-    { q:"Isotopes of the same element differ inâ€¦", o:["Number of protons","Number of electrons","Number of neutrons","Chemical symbol"], a:2, e:"Same protons, different neutrons (e.g., C-12 and C-14)." },
-    { q:"Using K = 39 and Cl = 35.5, the molar mass of KCl isâ€¦", o:["74.5 g/mol","57.5 g/mol","35.5 g/mol","39 g/mol"], a:0, e:"39 + 35.5 = 74.5 g/mol." },
-    { q:"A compound is 40.0% C, 6.7% H, 53.3% O and has M = 180 g/mol. Its molecular formula isâ€¦", o:["CHâ‚‚O","Câ‚ƒHâ‚†Oâ‚ƒ","Câ‚‚Hâ‚„Oâ‚‚","Câ‚†Hâ‚â‚‚Oâ‚†"], a:3, e:"Ratio 1:2:1 â†’ empirical CHâ‚‚O (30 g/mol). 180/30 = 6 â†’ Câ‚†Hâ‚â‚‚Oâ‚†." },
-    { q:"Percent by mass of O in COâ‚‚? (C = 12, O = 16)", o:["27%","50%","72.7%","100%"], a:2, e:"32/44 Ã— 100 â‰ˆ 72.7%." },
-    { q:"Symbol notation of an atom with 92 protons, 146 neutrons and 92 electrons?", o:["Â²Â³â¸â‚‰â‚‚U","Â¹â´â¶â‚‰â‚‚U","Â²Â³â¸â‚â‚„â‚†U","â¹Â²â‚â‚„â‚†U"], a:0, e:"Mass number = 92 + 146 = 238 â†’ uranium-238." },
-    { q:"Why is the average atomic mass of chlorine 35.45 and not a whole number?", o:["Because chlorine has 35.45 protons","Because it is a weighted average of its isotopes (â‰ˆ75% Cl-35, 25% Cl-37)","Because electrons add mass","Because it was measured wrongly"], a:1, e:"0.75(35) + 0.25(37) â‰ˆ 35.45." },
-    { q:"Convert 9.0 g of carbon into moles. (C = 12)", o:["0.25 mol","0.75 mol","1.33 mol","108 mol"], a:1, e:"n = 9.0 / 12 = 0.75 mol â‰ˆ 4.5 Ã— 10Â²Â³ atoms." }
+  { id:"CHEM", name:"Chem. 1", icon:"🧪", color:"#a78bfa", desc:"Isotopes, atomic mass, molar mass, % composition, formulas", qs:[
+    { q:"One mole of any substance contains about…", o:["6.02 × 10²³ particles","3.14 × 10⁸ particles","1,000 particles","9.8 × 10²³ particles"], a:0, e:"Avogadro's number, 6.022 × 10²³." },
+    { q:"Molar mass of H₂O? (H = 1.01, O = 16.00)", o:["17.01 g/mol","18.02 g/mol","16.00 g/mol","34.03 g/mol"], a:1, e:"2(1.01) + 16.00 = 18.02 g/mol." },
+    { q:"How many moles are in 36.04 g of H₂O?", o:["1 mol","2 mol","0.5 mol","18 mol"], a:1, e:"n = m / M = 36.04 / 18.02 = 2 mol." },
+    { q:"Isotopes of the same element differ in…", o:["Number of protons","Number of electrons","Number of neutrons","Chemical symbol"], a:2, e:"Same protons, different neutrons (e.g., C-12 and C-14)." },
+    { q:"Using K = 39 and Cl = 35.5, the molar mass of KCl is…", o:["74.5 g/mol","57.5 g/mol","35.5 g/mol","39 g/mol"], a:0, e:"39 + 35.5 = 74.5 g/mol." },
+    { q:"A compound is 40.0% C, 6.7% H, 53.3% O and has M = 180 g/mol. Its molecular formula is…", o:["CH₂O","C₃H₆O₃","C₂H₄O₂","C₆H₁₂O₆"], a:3, e:"Ratio 1:2:1 → empirical CH₂O (30 g/mol). 180/30 = 6 → C₆H₁₂O₆." },
+    { q:"Percent by mass of O in CO₂? (C = 12, O = 16)", o:["27%","50%","72.7%","100%"], a:2, e:"32/44 × 100 ≈ 72.7%." },
+    { q:"Symbol notation of an atom with 92 protons, 146 neutrons and 92 electrons?", o:["²³⁸₉₂U","¹⁴⁶₉₂U","²³⁸₁₄₆U","⁹²₁₄₆U"], a:0, e:"Mass number = 92 + 146 = 238 → uranium-238." },
+    { q:"Why is the average atomic mass of chlorine 35.45 and not a whole number?", o:["Because chlorine has 35.45 protons","Because it is a weighted average of its isotopes (≈75% Cl-35, 25% Cl-37)","Because electrons add mass","Because it was measured wrongly"], a:1, e:"0.75(35) + 0.25(37) ≈ 35.45." },
+    { q:"Convert 9.0 g of carbon into moles. (C = 12)", o:["0.25 mol","0.75 mol","1.33 mol","108 mol"], a:1, e:"n = 9.0 / 12 = 0.75 mol ≈ 4.5 × 10²³ atoms." },
+    { q:"Using H = 1.01 and O = 16.00, what is the percent composition of H in water?", o:["11.21%","88.79%","50.00%","2.02%"], a:0, e:"2.02/18.02 × 100 = 11.21% H (and 88.79% O)." },
+    { q:"What percent of SO₂ is oxygen? (S = 32.06, O = 16.00)", o:["49.95%","50.05%","32.00%","64.06%"], a:0, e:"32.00/64.06 × 100 = 49.95% O." },
+    { q:"What percent of KBr is potassium? (K = 39.10, Br = 79.90)", o:["32.86%","67.14%","39.10%","49.95%"], a:0, e:"39.10/119.00 × 100 = 32.86% K." },
+    { q:"Using Na = 23 and O = 16, the molar mass of Na₂O is…", o:["39 g/mol","46 g/mol","62 g/mol","78 g/mol"], a:2, e:"2(23) + 16 = 62 g/mol." },
+    { q:"An empirical formula shows…", o:["The actual number of atoms in a molecule","The simplest whole-number ratio of atoms","The molar mass of a compound","The percent composition"], a:1, e:"The molecular formula is a multiple of it: glucose C₆H₁₂O₆ → CH₂O." },
+    { q:"The empirical formula of glucose (C₆H₁₂O₆) is…", o:["C₆H₁₂O₆","CH₂O","C₃H₆O₃","CHO"], a:1, e:"Divide 6:12:6 by 6 → 1:2:1." }
   ]},
-  { id:"PHY2", name:"Physics 2", icon:"ðŸŒŠ", color:"#38bdf8", desc:"Fluid mechanics: pressure, Pascal, Archimedes, Bernoulli", qs:[
-    { q:"Pressure is defined asâ€¦", o:["Force Ã— area","Force / area","Mass Ã— velocity","Work / time"], a:1, e:"P = F/A, in pascals (1 Pa = 1 N/mÂ²)." },
-    { q:"The deeper you go in a liquid, the pressureâ€¦", o:["Stays the same","Decreases","Increases as Ïgh","Depends only on the container shape"], a:2, e:"P = Pâ‚€ + Ïgh: it depends on depth, density and g, not shape." },
-    { q:"A hydraulic lift is best explained byâ€¦", o:["Pascal's principle","Archimedes' principle","Bernoulli's principle","Newton's third law only"], a:0, e:"Pressure is transmitted undiminished: small force on a small piston â†’ large force on a large piston." },
-    { q:"Archimedes' principle: buoyant force equalsâ€¦", o:["The weight of the object","The weight of the fluid displaced","The volume of the object","The density of the object"], a:1, e:"F_b = Ï_fluid Â· g Â· V_displaced. Objects float when less dense than the fluid." },
-    { q:"A 0.50 mÂ³ block is fully submerged in water (Ï = 1000 kg/mÂ³). The buoyant force is aboutâ€¦", o:["490 N","4,900 N","500 N","9,800 N"], a:1, e:"F_b = 1000 Ã— 9.8 Ã— 0.50 = 4,900 N." },
-    { q:"By Bernoulli's principle, where a fluid flows fasterâ€¦", o:["Pressure is higher","Pressure is lower","Pressure is unchanged","The fluid is colder"], a:1, e:"P + Â½ÏvÂ² + Ïgh = constant: higher speed means lower pressure." },
-    { q:"The equation of continuity (Aâ‚vâ‚ = Aâ‚‚vâ‚‚) meansâ€¦", o:["Fluid speeds up in a narrower pipe","Fluid slows down in a narrower pipe","Mass is not conserved","Pressure is constant"], a:0, e:"The same volume passes each cross-section per second, so smaller area â†’ larger speed." },
-    { q:"Torricelli's theorem for a hole at depth h gives the outflow speed asâ€¦", o:["v = gh","v = âˆš(2gh)","v = 2ghÂ²","v = âˆš(gh)"], a:1, e:"It equals free-fall speed from height h." },
-    { q:"Water leaks from a hole 5 m below the surface. The outflow speed is aboutâ€¦ (g = 9.8)", o:["7.0 m/s","9.9 m/s","49 m/s","24.5 m/s"], a:1, e:"v = âˆš(2 Ã— 9.8 Ã— 5) = âˆš98 â‰ˆ 9.9 m/s." },
-    { q:"Which statement about flow types is correct?", o:["Laminar flow is chaotic with eddies","Turbulent flow moves in smooth parallel layers","Laminar flow moves in smooth layers; turbulent flow is chaotic with eddies","Viscosity has no effect on flow"], a:2, e:"Speed, obstacles and viscosity all affect pressure and flow." }
+  { id:"PHY2", name:"Physics 2", icon:"🌊", color:"#38bdf8", desc:"Fluid mechanics: pressure, Pascal, Archimedes, Bernoulli", qs:[
+    { q:"Pressure is defined as…", o:["Force × area","Force / area","Mass × velocity","Work / time"], a:1, e:"P = F/A, in pascals (1 Pa = 1 N/m²)." },
+    { q:"The deeper you go in a liquid, the pressure…", o:["Stays the same","Decreases","Increases as ρgh","Depends only on the container shape"], a:2, e:"P = P₀ + ρgh: it depends on depth, density and g, not shape." },
+    { q:"A hydraulic lift is best explained by…", o:["Pascal's principle","Archimedes' principle","Bernoulli's principle","Newton's third law only"], a:0, e:"Pressure is transmitted undiminished: small force on a small piston → large force on a large piston." },
+    { q:"Archimedes' principle: buoyant force equals…", o:["The weight of the object","The weight of the fluid displaced","The volume of the object","The density of the object"], a:1, e:"F_b = ρ_fluid · g · V_displaced. Objects float when less dense than the fluid." },
+    { q:"A 0.50 m³ block is fully submerged in water (ρ = 1000 kg/m³). The buoyant force is about…", o:["490 N","4,900 N","500 N","9,800 N"], a:1, e:"F_b = 1000 × 9.8 × 0.50 = 4,900 N." },
+    { q:"By Bernoulli's principle, where a fluid flows faster…", o:["Pressure is higher","Pressure is lower","Pressure is unchanged","The fluid is colder"], a:1, e:"P + ½ρv² + ρgh = constant: higher speed means lower pressure." },
+    { q:"The equation of continuity (A₁v₁ = A₂v₂) means…", o:["Fluid speeds up in a narrower pipe","Fluid slows down in a narrower pipe","Mass is not conserved","Pressure is constant"], a:0, e:"The same volume passes each cross-section per second, so smaller area → larger speed." },
+    { q:"Torricelli's theorem for a hole at depth h gives the outflow speed as…", o:["v = gh","v = √(2gh)","v = 2gh²","v = √(gh)"], a:1, e:"It equals free-fall speed from height h." },
+    { q:"Water leaks from a hole 5 m below the surface. The outflow speed is about… (g = 9.8)", o:["7.0 m/s","9.9 m/s","49 m/s","24.5 m/s"], a:1, e:"v = √(2 × 9.8 × 5) = √98 ≈ 9.9 m/s." },
+    { q:"Which statement about flow types is correct?", o:["Laminar flow is chaotic with eddies","Turbulent flow moves in smooth parallel layers","Laminar flow moves in smooth layers; turbulent flow is chaotic with eddies","Viscosity has no effect on flow"], a:2, e:"Speed, obstacles and viscosity all affect pressure and flow." },
+    { q:"In laminar (streamline) flow…", o:["Layers slide smoothly and streamlines never cross","The fluid swirls chaotically","Eddies form behind obstacles","The fluid stops moving"], a:0, e:"Neighboring layers slide past one another smoothly." },
+    { q:"Turbulent flow is characterized by…", o:["Smooth parallel layers","Irregular motion with swirls and eddies","Perfectly constant pressure everywhere","No viscosity"], a:1, e:"It happens at higher speeds and around obstacles." },
+    { q:"Which factors affect whether flow is laminar or turbulent?", o:["Only temperature","Velocity, viscosity, density and the shape of the obstacle","Only the pipe color","Gravity only"], a:1, e:"From the lesson: these determine the flow behavior." },
+    { q:"Viscosity is…", o:["A fluid's resistance to flow","The weight of a fluid","The speed of the fluid","The pressure at the bottom of a tank"], a:0, e:"Honey has high viscosity; water has low viscosity." }
   ]},
-  { id:"PHY1", name:"Physics 1", icon:"ðŸš€", color:"#f472b6", desc:"Vectors, 2D motion, Newton's laws, work & energy (Q2)", qs:[
+  { id:"PHY1", name:"Physics 1", icon:"🚀", color:"#f472b6", desc:"Vectors, 2D motion, Newton's laws, work & energy (Q2)", qs:[
     { q:"Which is a vector quantity?", o:["Speed","Mass","Displacement","Time"], a:2, e:"Displacement has both magnitude and direction." },
-    { q:"A ball is thrown horizontally from a 20 m cliff at 5 m/s (g = 10). Time to land?", o:["2 s","4 s","1 s","10 s"], a:0, e:"20 = Â½Â·10Â·tÂ² â†’ t = 2 s; horizontal range = 10 m." },
-    { q:"Vectors 3 N east and 4 N north combine toâ€¦", o:["7 N","1 N","5 N","12 N"], a:2, e:"âˆš(3Â² + 4Â²) = 5 N at about 53Â° north of east." },
-    { q:"Newton's second law isâ€¦", o:["F = ma","E = mcÂ²","P = IV","v = d/t"], a:0, e:"Net force equals mass times acceleration." },
-    { q:"A 10 kg box is pushed 4 m with a 20 N force. Work done?", o:["40 J","80 J","200 J","5 J"], a:1, e:"W = Fd = 20 Ã— 4 = 80 J." },
-    { q:"If that work took 5 s, the power isâ€¦", o:["16 W","80 W","400 W","0.06 W"], a:0, e:"P = W/t = 80/5 = 16 W." },
-    { q:"Which best states conservation of energy?", o:["Energy can be created by machines","Energy is lost as heat forever","Energy cannot be created or destroyed, only transformed","Energy only exists as kinetic energy"], a:2, e:"A falling object converts mgh into Â½mvÂ²." }
+    { q:"A ball is thrown horizontally from a 20 m cliff at 5 m/s (g = 10). Time to land?", o:["2 s","4 s","1 s","10 s"], a:0, e:"20 = ½·10·t² → t = 2 s; horizontal range = 10 m." },
+    { q:"Vectors 3 N east and 4 N north combine to…", o:["7 N","1 N","5 N","12 N"], a:2, e:"√(3² + 4²) = 5 N at about 53° north of east." },
+    { q:"Newton's second law is…", o:["F = ma","E = mc²","P = IV","v = d/t"], a:0, e:"Net force equals mass times acceleration." },
+    { q:"A 10 kg box is pushed 4 m with a 20 N force. Work done?", o:["40 J","80 J","200 J","5 J"], a:1, e:"W = Fd = 20 × 4 = 80 J." },
+    { q:"If that work took 5 s, the power is…", o:["16 W","80 W","400 W","0.06 W"], a:0, e:"P = W/t = 80/5 = 16 W." },
+    { q:"Which best states conservation of energy?", o:["Energy can be created by machines","Energy is lost as heat forever","Energy cannot be created or destroyed, only transformed","Energy only exists as kinetic energy"], a:2, e:"A falling object converts mgh into ½mv²." }
   ]},
-  { id:"GMA", name:"Gen. Math", icon:"ðŸ“", color:"#fbbf24", desc:"Variables, percentage change, sequences, conversions", qs:[
+  { id:"GMA", name:"Gen. Math", icon:"📐", color:"#fbbf24", desc:"Variables, percentage change, sequences, conversions", qs:[
     { q:"Which is a discrete random variable?", o:["Height of students","Number of siblings","Weight of a bag","Time to run 100 m"], a:1, e:"Discrete = countable whole numbers. Height, weight and time are continuous." },
-    { q:"The price of a shirt rises from â‚±400 to â‚±500. Percentage change?", o:["+20%","+25%","+100%","âˆ’25%"], a:1, e:"(500 âˆ’ 400)/400 Ã— 100 = +25%." },
-    { q:"10th term of the arithmetic sequence 3, 7, 11, â€¦?", o:["36","39","42","43"], a:1, e:"aâ‚™ = 3 + (nâˆ’1)(4) = 3 + 9(4) = 39." },
-    { q:"Sum of the first 5 terms of 2, 6, 18, â€¦?", o:["242","240","162","54"], a:0, e:"Sâ‚… = 2(3âµ âˆ’ 1)/(3 âˆ’ 1) = 242." },
-    { q:"Convert 30 Â°C to Â°F.", o:["86 Â°F","62 Â°F","303 Â°F","54 Â°F"], a:0, e:"(30 Ã— 9/5) + 32 = 86 Â°F." },
-    { q:"Salary â‚±22,000 with â‚±2,000 deductions. Net pay?", o:["â‚±24,000","â‚±20,000","â‚±22,000","â‚±18,000"], a:1, e:"22,000 âˆ’ 2,000 = 20,000." },
+    { q:"The price of a shirt rises from ₱400 to ₱500. Percentage change?", o:["+20%","+25%","+100%","−25%"], a:1, e:"(500 − 400)/400 × 100 = +25%." },
+    { q:"10th term of the arithmetic sequence 3, 7, 11, …?", o:["36","39","42","43"], a:1, e:"aₙ = 3 + (n−1)(4) = 3 + 9(4) = 39." },
+    { q:"Sum of the first 5 terms of 2, 6, 18, …?", o:["242","240","162","54"], a:0, e:"S₅ = 2(3⁵ − 1)/(3 − 1) = 242." },
+    { q:"Convert 30 °C to °F.", o:["86 °F","62 °F","303 °F","54 °F"], a:0, e:"(30 × 9/5) + 32 = 86 °F." },
+    { q:"Salary ₱22,000 with ₱2,000 deductions. Net pay?", o:["₱24,000","₱20,000","₱22,000","₱18,000"], a:1, e:"22,000 − 2,000 = 20,000." },
     { q:"Is 4.2 seconds discrete or continuous?", o:["Discrete, because it is a decimal","Continuous, because time can take any value in a range","Discrete, because it is measured","Continuous, because it is a whole number"], a:1, e:"Time is measured, not counted." }
   ]},
-  { id:"FMAT", name:"Finite Mathematics", icon:"âœ¨", color:"#e879f9", desc:"The golden ratio and where it shows up", qs:[
-    { q:"The golden ratio Ï† is approximatelyâ€¦", o:["1.618","3.142","2.718","0.618"], a:0, e:"Ï† = (1 + âˆš5)/2 â‰ˆ 1.618." },
-    { q:"Which equation defines Ï†?", o:["Ï†Â² = Ï† + 1","Ï† = 2Ï€r","Ï†Â² = 2Ï† âˆ’ 1","Ï† + 1 = 2"], a:0, e:"Also 1/Ï† = Ï† âˆ’ 1 â‰ˆ 0.618." },
-    { q:"How is Ï† related to the Fibonacci sequence?", o:["The sum of terms equals Ï†","The ratio of consecutive terms approaches Ï†","Fibonacci terms are all even","Ï† appears only in geometry"], a:1, e:"34/21 â‰ˆ 1.619 as the terms grow." },
-    { q:"A golden rectangle has length 10 cm. Its width is aboutâ€¦", o:["16.18 cm","6.18 cm","5.0 cm","8.09 cm"], a:1, e:"10 / 1.618 â‰ˆ 6.18 cm." },
-    { q:"Which is a real-world appearance of the golden ratio?", o:["Spiral arrangements in sunflowers and nautilus shells","The speed of light","The periodic table order","Random dice rolls"], a:0, e:"Also art, architecture and body proportions." }
+  { id:"FMAT", name:"Finite Mathematics", icon:"✨", color:"#e879f9", desc:"The golden ratio and where it shows up", qs:[
+    { q:"The golden ratio φ is approximately…", o:["1.618","3.142","2.718","0.618"], a:0, e:"φ = (1 + √5)/2 ≈ 1.618." },
+    { q:"Which equation defines φ?", o:["φ² = φ + 1","φ = 2πr","φ² = 2φ − 1","φ + 1 = 2"], a:0, e:"Also 1/φ = φ − 1 ≈ 0.618." },
+    { q:"How is φ related to the Fibonacci sequence?", o:["The sum of terms equals φ","The ratio of consecutive terms approaches φ","Fibonacci terms are all even","φ appears only in geometry"], a:1, e:"34/21 ≈ 1.619 as the terms grow." },
+    { q:"A golden rectangle has length 10 cm. Its width is about…", o:["16.18 cm","6.18 cm","5.0 cm","8.09 cm"], a:1, e:"10 / 1.618 ≈ 6.18 cm." },
+    { q:"Which is a real-world appearance of the golden ratio?", o:["Spiral arrangements in sunflowers and nautilus shells","The speed of light","The periodic table order","Random dice rolls"], a:0, e:"Also art, architecture and body proportions." },
+    { q:"The golden angle is approximately…", o:["137.5°","90°","180°","36°"], a:0, e:"360/φ² ≈ 137.5°, seen in sunflower seed arrangements." },
+    { q:"A golden rectangle has a shorter side of 10 cm. The longer side is about…", o:["16.18 cm","6.18 cm","20 cm","8.09 cm"], a:0, e:"10 × 1.618 ≈ 16.18 cm." },
+    { q:"In a golden rectangle, removing a square leaves…", o:["Nothing","A smaller rectangle with the same proportions","A triangle","A circle"], a:1, e:"That self-similarity is what makes the golden spiral possible." },
+    { q:"The golden spiral can be approximated by…", o:["Drawing quarter-circle arcs inside adjoining squares of a golden rectangle","A straight line","A perfect circle","A triangle"], a:0, e:"It grows wider as it moves outward and appears in shells and sunflower patterns." }
   ]},
-  { id:"ECOM", name:"Effective Comm.", icon:"ðŸ—£ï¸", color:"#34d399", desc:"Attitudes, assumptions, critical reading, contexts", qs:[
-    { q:"In a text, â€œattitudeâ€ refers toâ€¦", o:["The author's stance or feeling toward the subject","The length of the text","The number of citations","The font used"], a:0, e:"Shown through tone and word choice." },
-    { q:"An â€œassumptionâ€ isâ€¦", o:["A proven fact","Something taken for granted as true without proof","The title of a text","A counterargument"], a:1, e:"Writers often rely on unstated assumptions." },
+  { id:"ECOM", name:"Effective Comm.", icon:"🗣️", color:"#34d399", desc:"Attitudes, assumptions, critical reading, contexts", qs:[
+    { q:"In a text, “attitude” refers to…", o:["The author's stance or feeling toward the subject","The length of the text","The number of citations","The font used"], a:0, e:"Shown through tone and word choice." },
+    { q:"An “assumption” is…", o:["A proven fact","Something taken for granted as true without proof","The title of a text","A counterargument"], a:1, e:"Writers often rely on unstated assumptions." },
     { q:"What is the main point of a text?", o:["The first sentence","The central claim the writer wants you to accept","Every supporting detail","The longest paragraph"], a:1, e:"Find it from the title, intro, repeated ideas and conclusion." },
     { q:"Which is a critical-reading strategy?", o:["Memorizing the whole text","Skipping the conclusion","Separating fact from opinion and checking for bias","Reading only the title"], a:2, e:"Also: check evidence, missing perspectives, and summarize in your own words." },
-    { q:"Academic communication differs from training communication because academic writing isâ€¦", o:["Procedural and step-based","Formal, evidence-based and cited, while training is practical and instructional","Only spoken","Always informal"], a:1, e:"Academic = argument + sources; training = procedures + demonstrations." }
+    { q:"Academic communication differs from training communication because academic writing is…", o:["Procedural and step-based","Formal, evidence-based and cited, while training is practical and instructional","Only spoken","Always informal"], a:1, e:"Academic = argument + sources; training = procedures + demonstrations." }
   ]},
-  { id:"MBKO", name:"Mabisang Kom.", icon:"ðŸ‡µðŸ‡­", color:"#fb7185", desc:"Aralin 1â€“4: awdiyens, datos, salita, komunikasyon", qs:[
+  { id:"MBKO", name:"Mabisang Kom.", icon:"🇵🇭", color:"#fb7185", desc:"Aralin 1–4: awdiyens, datos, salita, komunikasyon", qs:[
     { q:"Ano ang tatlong sangkap ng tekstong akademiko?", o:["Awdiyens, layunin, konteksto","Pamagat, may-akda, petsa","Panimula, gitna, wakas","Tono, boses, damdamin"], a:0, e:"Nakabase dito ang tono at lawak ng teksto." },
     { q:"Bakit mahalagang malaman ang awdiyens bago sumulat?", o:["Para mahaba ang teksto","Dahil dito nakabase ang tono, bokabularyo at lawak ng paliwanag","Para may pangalan ang sulat","Hindi ito mahalaga"], a:1, e:"Dapat tugma ang wika sa kaalaman ng mambabasa." },
     { q:"Ano ang pakinabang ng pag-unawa sa datos sa talahanayan o grap?", o:["Napapadali ang paghambing at pagkuha ng konklusyon","Napapaganda ang kulay ng dokumento","Nababawasan ang datos","Hindi ito kailangan sa akademiko"], a:0, e:"Ginagamit ito bilang ebidensya sa tekstong akademiko at teknikal." },
     { q:"Paano nahuhulaan ang kahulugan ng di-pamilyar na salita?", o:["Sa pamamagitan ng konteksto, unlapi/hulapi at ugat ng salita","Sa haba ng salita","Sa unang letra lamang","Sa bilang ng patinig"], a:0, e:"Makatutulong din ang diksyunaryo kung kailangan." },
-    { q:"Ano ang interaktibong komunikasyon?", o:["Isang-taong pagsasalita lamang","Dalawahan o pangkatang palitan ng mensahe gamit ang berbal at di-berbal na estratehiya","Pagsusulat ng sanaysay","Panonood ng pelikula"], a:1, e:"Nagpapalitan ng papel ang nagpadala at tumatanggap." }
+    { q:"Ano ang interaktibong komunikasyon?", o:["Isang-taong pagsasalita lamang","Dalawahan o pangkatang palitan ng mensahe gamit ang berbal at di-berbal na estratehiya","Pagsusulat ng sanaysay","Panonood ng pelikula"], a:1, e:"Nagpapalitan ng papel ang nagpadala at tumatanggap." },
+    { q:"Ito ang paghinuha ng kahulugan gamit ang ugat, unlapi, gitlapi at hulapi ng salita…", o:["Patalandaan sa konteksto","Pagsusuri sa estruktura ng salita","Paggamit ng sanggunian","Pag-uugnay sa kaalamang nauna"], a:1, e:"Halimbawa: 'metodolohiya' = 'metodo' (paraan) + 'lohiya' (pag-aaral)." },
+    { q:"Namasyal si Ana sa diksyunaryo para sa kahulugan ng 'heuristic'. Anong estratehiya ito?", o:["Paggamit ng sanggunian","Pagsusuri sa estruktura","Patalandaan sa konteksto","Pag-uugnay sa kaalamang nauna"], a:0, e:"Paggamit ito ng diksyunaryo, glosaryo, thesaurus o online resources." },
+    { q:"Alam ni Jose na ang 'bio' ay 'buhay', kaya naintindihan niya ang 'biomass'. Anong estratehiya ito?", o:["Paggamit ng sanggunian","Pag-uugnay sa kaalamang nauna","Pagsusuri sa estruktura","Patalandaan sa konteksto"], a:1, e:"Ikinonekta niya ang bagong salita sa dating kaalaman." },
+    { q:"Ano ang kahulugan ng 'habeas corpus'?", o:["Kautusan ng hukuman na nagtatanggol laban sa ilegal na pagkakakulong","Sunod-sunod na hakbang sa paglutas ng problema","Enerhiya mula sa init ng lupa","Sistematikong paraan ng pananaliksik"], a:0, e:"Ito ay terminong legal; ang 'algoritmo' naman ay sa agham pangkompyuter." }
   ]},
-  { id:"KASA", name:"Kasaysayan", icon:"ðŸ›ï¸", color:"#f97316", desc:"Likas-kayang pag-unlad, UHC, R.A. 10931, 7279", qs:[
-    { q:"Ang likas-kayang pag-unlad ayâ€¦", o:["Pag-unlad na tumutugon sa pangangailangan ngayon nang hindi nasasakripisyo ang susunod na salinlahi","Mabilis na pag-unlad ng kompanya","Pag-unlad na walang pagsasaalang-alang sa kalikasan","Pagpaparami ng populasyon"], a:0, e:"Balanse ng ekonomiya, lipunan at kalikasan." },
+  { id:"KASA", name:"Kasaysayan", icon:"🏛️", color:"#f97316", desc:"Likas-kayang pag-unlad, UHC, R.A. 10931, 7279", qs:[
+    { q:"Ang likas-kayang pag-unlad ay…", o:["Pag-unlad na tumutugon sa pangangailangan ngayon nang hindi nasasakripisyo ang susunod na salinlahi","Mabilis na pag-unlad ng kompanya","Pag-unlad na walang pagsasaalang-alang sa kalikasan","Pagpaparami ng populasyon"], a:0, e:"Balanse ng ekonomiya, lipunan at kalikasan." },
     { q:"Anong batas ang UHC (Universal Health Care)?", o:["R.A. 7279","R.A. 10931","R.A. 11223","R.A. 1425"], a:2, e:"R.A. 11223: access sa serbisyong pangkalusugan para sa lahat." },
     { q:"Ano ang layunin ng R.A. 10931?", o:["Libreng tuition sa SUCs at malawak na access sa tertiary education","Pagbabawal sa pag-aaral","Pabahay sa lungsod","Kalusugan"], a:0, e:"Universal Access to Quality Tertiary Education Act." },
     { q:"Ano ang sakop ng R.A. 7279?", o:["Urban Development and Housing Act","Free tuition","Universal health care","Agrarian reform"], a:0, e:"Pabahay para sa mahihirap, at proteksyon laban sa iligal na demolisyon." },
-    { q:"Paano tumugon ang mga Pilipino sa panahon ng kolonyalismong Espanyol?", o:["Pag-aalsa at kilusang nasyonalista tulad ng Katipunan","Buong pagsuko","Paglipat sa ibang bansa","Walang reaksyon"], a:0, e:"Halimbawa rin ang Kilusang Propaganda at si JosÃ© Rizal." },
-    { q:"Ang pagsasarili ng Pilipinas (1946) ay nagsimula ngâ€¦", o:["Pagbuo muli ng ekonomiya at pagharap sa mga hamon tulad ng kahirapan at korapsyon","Walang hamon","Pagkawala ng kultura","Muling pananakop"], a:0, e:"Patuloy na hinaharap ang mga hamon sa pagsasarili." }
+    { q:"Paano tumugon ang mga Pilipino sa panahon ng kolonyalismong Espanyol?", o:["Pag-aalsa at kilusang nasyonalista tulad ng Katipunan","Buong pagsuko","Paglipat sa ibang bansa","Walang reaksyon"], a:0, e:"Halimbawa rin ang Kilusang Propaganda at si José Rizal." },
+    { q:"Ang pagsasarili ng Pilipinas (1946) ay nagsimula ng…", o:["Pagbuo muli ng ekonomiya at pagharap sa mga hamon tulad ng kahirapan at korapsyon","Walang hamon","Pagkawala ng kultura","Muling pananakop"], a:0, e:"Patuloy na hinaharap ang mga hamon sa pagsasarili." }
   ]},
-  { id:"LACS", name:"Life & Career", icon:"ðŸŒ±", color:"#84cc16", desc:"Human development, relationships, workplace skills", qs:[
+  { id:"LACS", name:"Life & Career", icon:"🌱", color:"#84cc16", desc:"Human development, relationships, workplace skills", qs:[
     { q:"Four aspects of human development?", o:["Physiological, psychosocial, emotional, cognitive","Height, weight, age, color","Reading, writing, math, science","Only physical"] , a:0, e:"Naturingang mga pangunahing aspeto ng pag-unlad ng tao." },
     { q:"Difference between psychosocial and emotional development?", o:["Psychosocial: relationships & identity in society; emotional: understanding and managing feelings","They are identical","Psychosocial is physical; emotional is mental","Emotional only happens at birth"], a:0, e:"Magkaugnay ngunit magkaiba ang pokus." },
     { q:"Why do rights and duties matter in the workplace?", o:["They ensure fair treatment, safety and respect, and reduce conflict","They are only for managers","They increase workload","They are optional"], a:0, e:"Malinaw na karapatan at tungkulin = mas kaunting tunggalian." },
@@ -358,11 +382,11 @@ const easeOut = p => 1 - Math.pow(1 - p, 3);
 const rand = (a, b) => a + Math.random() * (b - a);
 
 function show(id){ $$(".screen").forEach(el => el.classList.toggle("active", el.id === id)); window.scrollTo(0,0); }
-function stars(n){ return [0,1,2].map(i => i < n ? "â˜…" : "â˜†").join(""); }
+function stars(n){ return [0,1,2].map(i => i < n ? "★" : "☆").join(""); }
 function playerLevel(){ return Math.max(1, Math.floor(Math.sqrt(save.xp / 250)) + 1); }
 function renderChip(){
-  $("#playerChip").innerHTML = "Lv <b>" + playerLevel() + "</b> Â· <b>" + save.xp.toLocaleString() + "</b> XP";
-  $("#muteBtn").textContent = save.muted ? "ðŸ”‡" : "ðŸ”Š";
+  $("#playerChip").innerHTML = "Lv <b>" + playerLevel() + "</b> · <b>" + save.xp.toLocaleString() + "</b> XP";
+  $("#muteBtn").textContent = save.muted ? "🔇" : "🔊";
 }
 
 /* ================= CANVAS / ENGINE ================= */
@@ -705,7 +729,7 @@ function answer(idx){
     const mult = 1 + Math.min(1.5, (fight.combo - 1) * 0.15);
     const dmg = Math.round(fight.baseDmg * mult);
     const crit = fight.combo >= 3;
-    $("#comboBadge").textContent = fight.combo >= 2 ? "ðŸ”¥ COMBO x" + fight.combo : "";
+    $("#comboBadge").textContent = fight.combo >= 2 ? "🔥 COMBO x" + fight.combo : "";
     heroAttack(dmg, crit);
   } else {
     fight.combo = 0;
@@ -736,7 +760,7 @@ function foeAttack(){
     if (!fight || fight.id !== fightId) return;
     fight.blockable = false;
     $("#blockPrompt").classList.remove("on");
-    if (fight.blocked) applyHit(foe, hero, 8, false, "#fbbf24", "ðŸ›¡ BLOCKED");
+    if (fight.blocked) applyHit(foe, hero, 8, false, "#fbbf24", "🛡 BLOCKED");
     else applyHit(foe, hero, 34, false, "#f87171");
   }, BLOCK_WINDOW);
 }
@@ -772,9 +796,9 @@ function showExplanation(q, ok){
   const fb = $("#feedback");
   fb.className = "feedback show " + (ok ? "ok" : "bad");
   fb.innerHTML =
-    '<div class="fb-head">' + (ok ? "âœ… Hit! " : "âŒ Missed! ") + (ok ? "" : "Correct answer: " + q.o[q.a]) + '</div>' +
+    '<div class="fb-head">' + (ok ? "✅ Hit! " : "❌ Missed! ") + (ok ? "" : "Correct answer: " + q.o[q.a]) + '</div>' +
     '<div class="fb-why">' + q.e + '</div>' +
-    '<div class="fb-foot"><button class="btn" id="nextBtn">Continue â–¸</button></div>';
+    '<div class="fb-foot"><button class="btn" id="nextBtn">Continue ▸</button></div>';
   $("#nextBtn").onclick = continueBattle;
 }
 
@@ -813,9 +837,9 @@ function endBattle(win){
   }
   setTimeout(() => {
     stopLoop();
-    $("#resEmoji").textContent = win ? (st === 3 ? "ðŸ†" : "ðŸŽ‰") : "ðŸ’€";
+    $("#resEmoji").textContent = win ? (st === 3 ? "🏆" : "🎉") : "💀";
     $("#resTitle").textContent = win ? "You defeated " + foe.name + "!" : "Knocked out by " + foe.name;
-    $("#resStars").textContent = win ? stars(st) : "â˜†â˜†â˜†";
+    $("#resStars").textContent = win ? stars(st) : "☆☆☆";
     $("#resScore").textContent = score.toLocaleString();
     $("#resAcc").textContent = Math.round(acc * 100) + "%";
     $("#resCombo").textContent = f.bestCombo;
@@ -828,7 +852,7 @@ function endBattle(win){
 function confetti(){
   const wrap = $("#confetti");
   wrap.innerHTML = "";
-  const emojis = ["ðŸŽ‰","âœ¨","â­","ðŸ’«","ðŸŸ¢","ðŸŸ£","ðŸ”·"];
+  const emojis = ["🎉","✨","⭐","💫","🟢","🟣","🔷"];
   for (let i = 0; i < 42; i++){
     const s = document.createElement("span");
     s.className = "conf";
@@ -869,7 +893,7 @@ function renderLevels(){
       (foeInfo.boss ? '<span class="badge-boss">BOSS</span>' : '') +
       '<span class="lv-icon">' + lv.icon + '</span>' +
       '<span class="lv-name" style="color:' + lv.color + '">' + lv.name + '</span>' +
-      '<span class="lv-foe">vs ' + foeInfo.name + ' Â· ' + lv.qs.length + ' rounds</span>' +
+      '<span class="lv-foe">vs ' + foeInfo.name + ' · ' + lv.qs.length + ' rounds</span>' +
       '<span class="lv-meta"><span class="stars">' + stars(st) + '</span><span>' + (best ? "best " + best.toLocaleString() : "not fought") + '</span></span>';
     c.onclick = () => startBattle(lv.id);
     grid.appendChild(c);
@@ -890,9 +914,9 @@ document.addEventListener("keydown", (e) => {
     if (fight && fight.blockable && !fight.blocked){
       fight.blocked = true;
       hero.state = "block"; hero.stateT = 0;
-      $("#blockPrompt").textContent = "ðŸ›¡ BLOCKED!";
+      $("#blockPrompt").textContent = "🛡 BLOCKED!";
       beep("block");
-      setTimeout(() => { if ($("#blockPrompt")) $("#blockPrompt").textContent = "ðŸ›¡ SPACE TO BLOCK!"; }, 400);
+      setTimeout(() => { if ($("#blockPrompt")) $("#blockPrompt").textContent = "🛡 SPACE TO BLOCK!"; }, 400);
       return;
     }
     const nb = $("#nextBtn");
