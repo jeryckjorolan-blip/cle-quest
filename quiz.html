@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLE Quest - Study Game</title>
+<style>
+  :root{
+    --bg:#0b1020; --panel:#121a33; --panel2:#1a2547; --line:#2a3763;
+    --ink:#e8edff; --muted:#93a0c6; --good:#34d399; --bad:#f87171; --gold:#fbbf24;
+    --accent:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; color:var(--ink); font-family:"Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(34,211,238,.18), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(232,121,249,.15), transparent 60%),
+      var(--bg);
+    min-height:100vh;
+    display:flex; flex-direction:column;
+  }
+  header.top{display:flex; align-items:center; justify-content:space-between; padding:14px 18px; gap:12px}
+  .logo{font-weight:900; letter-spacing:.5px; font-size:1.05rem; display:flex; align-items:center; gap:8px}
+  .logo .spark{color:var(--accent)}
+  .chip{background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:.8rem; color:var(--muted); display:flex; gap:8px; align-items:center}
+  .chip b{color:var(--ink)}
+  .iconbtn{background:var(--panel); border:1px solid var(--line); color:var(--ink); border-radius:12px; width:38px; height:38px; font-size:1rem; cursor:pointer}
+  .iconbtn:hover{border-color:var(--accent)}
+
+  main{flex:1; width:min(980px,100%); margin:0 auto; padding:10px 18px 48px; position:relative}
+  .screen{display:none; animation:fadeIn .25s ease both}
+  .screen.active{display:block}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+
+  /* HOME */
+  .hero{text-align:center; padding:34px 10px 10px}
+  .hero h1{
+    font-size:clamp(2.2rem,6vw,3.6rem); margin:0; letter-spacing:1px;
+    background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 6px 30px rgba(34,211,238,.25));
+  }
+  .hero p{color:var(--muted); margin:10px auto 26px; max-width:560px}
+  .btn{
+    border:none; cursor:pointer; border-radius:14px; padding:13px 22px; font-weight:800; font-size:1rem;
+    background:linear-gradient(135deg,#22d3ee,#6366f1); color:#08111f; letter-spacing:.3px;
+    box-shadow:0 10px 30px rgba(34,211,238,.25); transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover{transform:translateY(-2px); box-shadow:0 14px 36px rgba(34,211,238,.35)}
+  .btn.ghost{background:var(--panel); color:var(--ink); border:1px solid var(--line); box-shadow:none}
+  .btn.ghost:hover{border-color:var(--accent)}
+  .btn.big{font-size:1.15rem; padding:16px 34px}
+  .row{display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+
+  .panel{background:linear-gradient(180deg,var(--panel),rgba(18,26,51,.6)); border:1px solid var(--line); border-radius:18px; padding:18px}
+  .achGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px; margin-top:14px}
+  .ach{display:flex; gap:10px; align-items:center; padding:10px; border-radius:12px; border:1px dashed var(--line); opacity:.45}
+  .ach.on{opacity:1; border-style:solid; border-color:#3b4a7d; background:rgba(34,211,238,.06)}
+  .ach .ic{font-size:1.4rem}
+  .ach small{display:block; color:var(--muted)}
+
+  /* LEVELS */
+  .sectionHead{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:14px 2px 16px}
+  .sectionHead h2{margin:0; font-size:1.35rem}
+  .sectionHead .hint{color:var(--muted); font-size:.85rem}
+  .levels{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px}
+  .level-card{
+    text-align:left; cursor:pointer; border-radius:18px; padding:16px; color:var(--ink);
+    background:linear-gradient(180deg, var(--panel), rgba(18,26,51,.55));
+    border:1px solid var(--line); position:relative; overflow:hidden; transition:.15s;
+    display:flex; flex-direction:column; gap:6px; font:inherit;
+  }
+  .level-card:hover{transform:translateY(-3px); border-color:var(--accent); box-shadow:0 14px 30px rgba(0,0,0,.35)}
+  .level-card::after{content:""; position:absolute; inset:0; background:radial-gradient(300px 120px at 90% -10%, var(--accent), transparent 70%); opacity:.14; pointer-events:none}
+  .level-card .lv-icon{font-size:1.6rem}
+  .level-card .lv-name{font-weight:900; font-size:1.05rem}
+  .level-card .lv-desc{font-size:.82rem; color:var(--muted); min-height:2.4em}
+  .level-card .lv-meta{display:flex; justify-content:space-between; font-size:.8rem; color:var(--muted); margin-top:4px}
+  .stars{color:var(--gold); letter-spacing:2px}
+  .badge-boss{position:absolute; top:12px; right:12px; font-size:.68rem; font-weight:900; letter-spacing:.5px; color:#0b1020; background:linear-gradient(135deg,#fbbf24,#f472b6); padding:3px 8px; border-radius:999px}
+
+  /* GAME */
+  .gameTop{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px}
+  .gameTitle{font-weight:900; font-size:1.05rem}
+  .hud{display:flex; gap:14px; align-items:center; font-size:.92rem}
+  .hearts{letter-spacing:2px; font-size:1.05rem}
+  .heart.lost{filter:grayscale(1); opacity:.3}
+  .hud b{font-variant-numeric:tabular-nums}
+  .streak{color:#fb923c; font-weight:900}
+  .progressWrap{height:8px; background:var(--panel2); border-radius:99px; overflow:hidden; margin-bottom:10px}
+  .progressBar{height:100%; width:0%; background:linear-gradient(90deg,#22d3ee,#a78bfa); transition:width .3s ease}
+
+  .card{
+    background:linear-gradient(180deg,#151f3d,#101731); border:1px solid var(--line);
+    border-radius:20px; padding:20px; box-shadow:0 20px 50px rgba(0,0,0,.35); position:relative;
+  }
+  .card.shake{animation:shake .4s ease}
+  @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+
+  .timerWrap{display:flex; align-items:center; gap:10px; margin-bottom:16px}
+  .timerIcon{font-size:.9rem; color:var(--muted)}
+  .timerTrack{flex:1; height:10px; background:#0c142b; border-radius:99px; overflow:hidden; border:1px solid var(--line)}
+  #timerBar{height:100%; width:100%; background:linear-gradient(90deg,#34d399,#22d3ee); border-radius:99px}
+  #timerText{font-variant-numeric:tabular-nums; color:var(--muted); font-size:.85rem; width:3ch; text-align:right}
+
+  .qcount{font-size:.78rem; letter-spacing:1.5px; color:var(--muted); text-transform:uppercase; margin-bottom:8px}
+  .qtext{font-size:clamp(1.05rem,2.4vw,1.35rem); font-weight:800; margin:0 0 18px; line-height:1.4}
+
+  .answers{display:grid; gap:10px}
+  @media(min-width:720px){ .answers{grid-template-columns:1fr 1fr} }
+  .ans{
+    display:flex; gap:12px; align-items:flex-start; text-align:left; font:inherit; color:var(--ink);
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:13px 14px; cursor:pointer;
+    transition:.13s; line-height:1.4;
+  }
+  .ans:hover{border-color:var(--accent); transform:translateY(-1px)}
+  .ans .key{
+    flex:0 0 auto; width:26px; height:26px; border-radius:8px; display:grid; place-items:center;
+    background:#0c142b; border:1px solid var(--line); font-weight:900; font-size:.8rem; color:var(--muted);
+  }
+  .ans.correct{border-color:var(--good); background:rgba(52,211,153,.12)}
+  .ans.correct .key{background:var(--good); color:#06231a; border-color:var(--good)}
+  .ans.wrong{border-color:var(--bad); background:rgba(248,113,113,.12)}
+  .ans.wrong .key{background:var(--bad); color:#2a0b0b; border-color:var(--bad)}
+  .ans:disabled{cursor:default; opacity:.85}
+
+  .feedback{display:none; margin-top:16px; padding:14px; border-radius:14px; border:1px solid var(--line); background:var(--panel)}
+  .feedback.show{display:block; animation:fadeIn .2s ease both}
+  .feedback.ok{border-color:rgba(52,211,153,.5); background:rgba(52,211,153,.08)}
+  .feedback.bad{border-color:rgba(248,113,113,.5); background:rgba(248,113,113,.08)}
+  .fb-head{font-weight:900; margin-bottom:4px}
+  .fb-why{color:#cdd6f5; font-size:.93rem; line-height:1.5}
+  .fb-foot{display:flex; justify-content:flex-end; margin-top:10px}
+
+  .floatScore{position:absolute; right:22px; top:8px; font-weight:900; font-size:1.2rem; pointer-events:none; animation:floatUp 1s ease forwards}
+  @keyframes floatUp{from{opacity:1; transform:translateY(0)} to{opacity:0; transform:translateY(-42px)}}
+
+  /* RESULT */
+  .resultWrap{text-align:center; padding:20px 0}
+  .resultEmoji{font-size:4rem; line-height:1}
+  .resultTitle{font-size:1.9rem; margin:8px 0 2px}
+  .bigStars{font-size:2.2rem; letter-spacing:6px; color:var(--gold); margin:6px 0 14px}
+  .stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin:18px 0}
+  .stat{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px}
+  .stat b{display:block; font-size:1.3rem}
+  .stat span{color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:1px}
+  .notes{margin-top:16px; text-align:left}
+  .notes summary{cursor:pointer; color:var(--accent); font-weight:800}
+  .notes table{width:100%; border-collapse:collapse; font-size:.88rem; margin-top:10px}
+  .notes th,.notes td{border:1px solid var(--line); padding:7px 9px; text-align:left}
+  .notes th{background:#0f1830}
+
+  /* TOAST */
+  #toastWrap{position:fixed; right:16px; bottom:16px; display:flex; flex-direction:column; gap:8px; z-index:50}
+  .toast{
+    background:linear-gradient(135deg,#1b2750,#141d3b); border:1px solid var(--line); border-left:4px solid var(--gold);
+    padding:10px 14px; border-radius:12px; font-size:.9rem; animation:toastIn .3s ease both; box-shadow:0 10px 30px rgba(0,0,0,.4);
+  }
+  @keyframes toastIn{from{opacity:0; transform:translateX(20px)} to{opacity:1; transform:none}}
+
+  /* CONFETTI */
+  #confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:40}
+  .conf{position:absolute; top:-30px; font-size:1.2rem; animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(540deg); opacity:.2}}
+
+  .footer-note{color:#6f7da6; font-size:.78rem; text-align:center; margin-top:34px}
+  kbd{background:#0c142b; border:1px solid var(--line); border-bottom-width:3px; border-radius:6px; padding:1px 6px; font-size:.78rem; font-family:inherit}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo"><span class="spark">◆</span> CLE QUEST</div>
+  <div style="display:flex; gap:8px; align-items:center">
+    <div class="chip" id="playerChip">Lv <b>1</b> · <b>0</b> XP</div>
+    <button class="iconbtn" id="muteBtn" title="Sound on/off">🔊</button>
+  </div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section class="screen active" id="screen-home">
+    <div class="hero">
+      <h1>CLE QUEST</h1>
+      <p>Turn your third-quarter reviewers into a game. Pick a subject, keep your hearts, chain correct answers for combo multipliers, and collect stars.</p>
+      <div class="row">
+        <button class="btn big" id="playBtn">▶ Play</button>
+        <button class="btn big ghost" id="achBtn">🏆 Achievements</button>
+      </div>
+    </div>
+    <div class="panel" id="achPanel" style="display:none">
+      <strong>Achievements</strong>
+      <div class="achGrid" id="achGrid"></div>
+    </div>
+    <p class="footer-note">Keyboard: press <kbd>1</kbd>–<kbd>4</kbd> to answer · <kbd>Enter</kbd> for next</p>
+  </section>
+
+  <!-- LEVELS -->
+  <section class="screen" id="screen-levels">
+    <div class="sectionHead">
+      <h2>Choose a level</h2>
+      <span class="hint">11 STEM C · from your CLE</span>
+    </div>
+    <div class="levels" id="levelGrid"></div>
+    <div class="row" style="margin-top:22px"><button class="btn ghost" id="backHome1">← Home</button></div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="screen-game">
+    <div class="gameTop">
+      <div class="gameTitle" id="gameTitle">Level</div>
+      <div class="hud">
+        <span class="hearts" id="hearts"></span>
+        <span>⭐ <b id="score">0</b></span>
+        <span class="streak" id="streak"></span>
+        <span style="color:var(--muted)"><b id="qProgress">1/1</b></span>
+      </div>
+    </div>
+    <div class="progressWrap"><div class="progressBar" id="progressBar"></div></div>
+
+    <div class="card" id="card">
+      <div class="timerWrap">
+        <span class="timerIcon">⏱</span>
+        <div class="timerTrack"><div id="timerBar"></div></div>
+        <span id="timerText">30</span>
+      </div>
+      <div class="qcount" id="qcount"></div>
+      <h3 class="qtext" id="qText"></h3>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="screen-result">
+    <div class="resultWrap">
+      <div class="resultEmoji" id="resEmoji">🏁</div>
+      <h2 class="resultTitle" id="resTitle">Level complete</h2>
+      <div class="bigStars" id="resStars">☆☆☆</div>
+      <div class="stats">
+        <div class="stat"><b id="resScore">0</b><span>Score</span></div>
+        <div class="stat"><b id="resAcc">0%</b><span>Accuracy</span></div>
+        <div class="stat"><b id="resStreak">0</b><span>Best streak</span></div>
+        <div class="stat"><b id="resXP">0</b><span>Total XP</span></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="againBtn">↻ Play again</button>
+        <button class="btn ghost" id="levelsBtn">Choose another level</button>
+      </div>
+      <div class="notes" id="notesBox"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toastWrap"></div>
+<div id="confetti"></div>
+
+<script>
+"use strict";
+
+/* ================= DATA ================= */
+const LEVELS = [
+  { id:"GENS", name:"Gen. Science", icon:"🧬", color:"#22d3ee", boss:true, desc:"Q3 Midterm: cellular respiration, ATP, cells & more", qs:[
+    { q:"Where does glycolysis take place?", o:["Mitochondrial matrix","Cytosol","Inner mitochondrial membrane","Intermembrane space"], a:1, e:"Glycolysis is the only stage of respiration that happens in the cytosol, outside the mitochondrion." },
+    { q:"Net ATP yield of glycolysis per glucose?", o:["0","2","4","32"], a:1, e:"2 ATP are invested, 4 are produced in the payoff phase → net 2 ATP, plus 2 NADH and 2 pyruvate." },
+    { q:"What happens in the energy-investment phase of glycolysis?", o:["4 ATP are made","NADH is oxidized","Glucose is split after 2 ATP are used","Pyruvate enters the Krebs cycle"], a:2, e:"Two ATP phosphorylate glucose into fructose-1,6-bisphosphate, which is then split into two 3-carbon molecules (DHAP and G3P)." },
+    { q:"Role of G3P in glycolysis?", o:["It is the final product","It is oxidized into 1,3-BPG, producing NADH","It accepts electrons at the ETC","It is the enzyme that makes ATP"], a:1, e:"Each glucose makes two G3P; as they oxidize to 1,3-BPG, NAD⁺ is reduced to NADH." },
+    { q:"Pyruvate oxidation converts pyruvate into…", o:["Glucose + ADP","Citrate + FADH₂","Lactic acid only","Acetyl-CoA + CO₂ + NADH"], a:3, e:"In the mitochondrial matrix: pyruvate → acetyl-CoA + 1 CO₂ + 1 NADH (per pyruvate)." },
+    { q:"The Krebs cycle begins when acetyl-CoA joins…", o:["Oxaloacetate","Thiamine","Pyruvate","Oxygen"], a:0, e:"Acetyl-CoA + oxaloacetate → citrate. Oxaloacetate is regenerated at the end of the cycle." },
+    { q:"Per one acetyl-CoA, the Krebs cycle produces…", o:["3 NADH, 1 FADH₂, 1 ATP, 2 CO₂","1 NADH, 1 FADH₂, 2 ATP","2 NADH, 2 ATP, 0 CO₂","4 ATP only"], a:0, e:"Per glucose (two turns): 6 NADH, 2 FADH₂, 2 ATP, 4 CO₂." },
+    { q:"In the ETC, what is the final electron acceptor?", o:["NAD⁺","Water","Oxygen","ATP synthase"], a:2, e:"Oxygen accepts electrons and protons to form water. Without O₂, the chain backs up." },
+    { q:"Chemiosmosis produces ATP when…", o:["Electrons pass from NADH to FADH₂","Glucose is split","Pyruvate is oxidized","Protons flow back through ATP synthase into the matrix"], a:3, e:"The proton gradient (high H⁺ in the intermembrane space) drives ATP synthase to phosphorylate ADP." },
+    { q:"Which carriers deliver electrons to the ETC?", o:["ATP and ADP","NADH and FADH₂","CO₂ and O₂","Pyruvate and glucose"], a:1, e:"FADH₂ enters later, so it yields slightly less ATP than NADH." },
+    { q:"Which best distinguishes photosynthesis from cellular respiration?", o:["Photosynthesis releases ATP; respiration stores it","Only respiration uses an ETC","Photosynthesis is anabolic (builds glucose with light, CO₂, H₂O); respiration is catabolic (breaks glucose with O₂ for ATP)","They occur in the same organelles"], a:2, e:"They are roughly reverse processes: chloroplasts vs mitochondria." },
+    { q:"Difference between phosphorylation and hydrolysis?", o:["They are the same","Phosphorylation adds a phosphate group; hydrolysis breaks a bond using water","Phosphorylation only happens in the nucleus","Hydrolysis adds ATP"], a:1, e:"ADP + Pi → ATP is phosphorylation; ATP + H₂O → ADP + Pi is hydrolysis." },
+    { q:"Why is ATP the cell's energy currency?", o:["It stores all the cell's DNA","It is the most abundant molecule","It cannot be recycled","Its hydrolysis releases usable energy and it is easily regenerated"], a:3, e:"ATP couples exergonic and endergonic reactions to power transport, synthesis and movement." },
+    { q:"Which unifying theme explains why the digestive, circulatory and respiratory systems work together?", o:["Coordination of related parts / interdependence of systems","Evolution by natural selection","Randomness of life","Isolation of organ systems"], a:0, e:"Structure–function and interdependence keep the organism in balance (homeostasis)." },
+    { q:"How do plant cells obtain nutrients differently from animal cells?", o:["Plants do not need energy","Animals photosynthesize","Plants make glucose by photosynthesis; animals ingest and digest food","Plants only absorb oxygen"], a:2, e:"Plants use chloroplasts; animals digest food. Both then carry out respiration." },
+    { q:"Where do the four stages of aerobic respiration take place?", o:["All in the cytosol","Glycolysis in the cytosol; pyruvate oxidation and Krebs in the matrix; ETC on the inner membrane","All in the nucleus","Glycolysis in the matrix; the rest in the cytosol"], a:1, e:"Location matters: only the ETC sits on the inner mitochondrial membrane." },
+    { q:"Net products per glucose molecule?", o:["~2 ATP only","~30–32 ATP, 10 NADH, 2 FADH₂ and 6 CO₂","4 ATP and 2 CO₂","32 ATP and 6 O₂"], a:1, e:"Glycolysis 2 + Krebs 2 + ~26–28 from the ETC." },
+    { q:"Why does the ETC stop working without oxygen?", o:["Oxygen is the final electron acceptor, so NADH cannot be re-oxidized","Oxygen makes ATP directly","Without O₂, glucose cannot be split","Oxygen destroys ATP synthase"], a:0, e:"No O₂ means electrons pile up, the proton gradient collapses and ATP production stops." }
+  ]},
+  { id:"CHEM", name:"Chem. 1", icon:"🧪", color:"#a78bfa", desc:"Isotopes, atomic mass, molar mass, % composition, formulas", qs:[
+    { q:"One mole of any substance contains about…", o:["6.02 × 10²³ particles","3.14 × 10⁸ particles","1,000 particles","9.8 × 10²³ particles"], a:0, e:"Avogadro's number, 6.022 × 10²³." },
+    { q:"Molar mass of H₂O? (H = 1.01, O = 16.00)", o:["17.01 g/mol","18.02 g/mol","16.00 g/mol","34.03 g/mol"], a:1, e:"2(1.01) + 16.00 = 18.02 g/mol." },
+    { q:"How many moles are in 36.04 g of H₂O?", o:["1 mol","2 mol","0.5 mol","18 mol"], a:1, e:"n = m / M = 36.04 / 18.02 = 2 mol." },
+    { q:"Isotopes of the same element differ in…", o:["Number of protons","Number of electrons","Number of neutrons","Chemical symbol"], a:2, e:"Same protons, different neutrons (e.g., C-12 and C-14)." },
+    { q:"Using K = 39 and Cl = 35.5, the molar mass of KCl is…", o:["74.5 g/mol","57.5 g/mol","35.5 g/mol","39 g/mol"], a:0, e:"39 + 35.5 = 74.5 g/mol." },
+    { q:"A compound is 40.0% C, 6.7% H, 53.3% O and has M = 180 g/mol. Its molecular formula is…", o:["CH₂O","C₃H₆O₃","C₂H₄O₂","C₆H₁₂O₆"], a:3, e:"Ratio 1:2:1 → empirical CH₂O (30 g/mol). 180/30 = 6 → C₆H₁₂O₆." },
+    { q:"Percent by mass of O in CO₂? (C = 12, O = 16)", o:["27%","50%","72.7%","100%"], a:2, e:"32/44 × 100 ≈ 72.7%." },
+    { q:"Symbol notation of an atom with 92 protons, 146 neutrons and 92 electrons?", o:["²³⁸₉₂U","¹⁴⁶₉₂U","²³⁸₁₄₆U","⁹²₁₄₆U"], a:0, e:"Mass number = 92 + 146 = 238 → uranium-238." },
+    { q:"Why is the average atomic mass of chlorine 35.45 and not a whole number?", o:["Because chlorine has 35.45 protons","Because it is a weighted average of its isotopes (≈75% Cl-35, 25% Cl-37)","Because electrons add mass","Because it was measured wrongly"], a:1, e:"0.75(35) + 0.25(37) ≈ 35.45." },
+    { q:"Convert 9.0 g of carbon into moles. (C = 12)", o:["0.25 mol","0.75 mol","1.33 mol","108 mol"], a:1, e:"n = 9.0 / 12 = 0.75 mol ≈ 4.5 × 10²³ atoms." }
+  ]},
+  { id:"PHY2", name:"Physics 2", icon:"🌊", color:"#38bdf8", desc:"Fluid mechanics: pressure, Pascal, Archimedes, Bernoulli", qs:[
+    { q:"Pressure is defined as…", o:["Force × area","Force / area","Mass × velocity","Work / time"], a:1, e:"P = F/A, in pascals (1 Pa = 1 N/m²)." },
+    { q:"The deeper you go in a liquid, the pressure…", o:["Stays the same","Decreases","Increases as ρgh","Depends only on the container shape"], a:2, e:"P = P₀ + ρgh: it depends on depth, density and g, not shape." },
+    { q:"A hydraulic lift is best explained by…", o:["Pascal's principle","Archimedes' principle","Bernoulli's principle","Newton's third law only"], a:0, e:"Pressure is transmitted undiminished: small force on a small piston → large force on a large piston." },
+    { q:"Archimedes' principle: buoyant force equals…", o:["The weight of the object","The weight of the fluid displaced","The volume of the object","The density of the object"], a:1, e:"F_b = ρ_fluid · g · V_displaced. Objects float when less dense than the fluid." },
+    { q:"A 0.50 m³ block is fully submerged in water (ρ = 1000 kg/m³). The buoyant force is about…", o:["490 N","4,900 N","500 N","9,800 N"], a:1, e:"F_b = 1000 × 9.8 × 0.50 = 4,900 N." },
+    { q:"By Bernoulli's principle, where a fluid flows faster…", o:["Pressure is higher","Pressure is lower","Pressure is unchanged","The fluid is colder"], a:1, e:"P + ½ρv² + ρgh = constant: higher speed means lower pressure." },
+    { q:"The equation of continuity (A₁v₁ = A₂v₂) means…", o:["Fluid speeds up in a narrower pipe","Fluid slows down in a narrower pipe","Mass is not conserved","Pressure is constant"], a:0, e:"The same volume passes each cross-section per second, so smaller area → larger speed." },
+    { q:"Torricelli's theorem for a hole at depth h gives the outflow speed as…", o:["v = gh","v = √(2gh)","v = 2gh²","v = √(gh)"], a:1, e:"It equals free-fall speed from height h." },
+    { q:"Water leaks from a hole 5 m below the surface. The outflow speed is about… (g = 9.8)", o:["7.0 m/s","9.9 m/s","49 m/s","24.5 m/s"], a:1, e:"v = √(2 × 9.8 × 5) = √98 ≈ 9.9 m/s." },
+    { q:"Which statement about flow types is correct?", o:["Laminar flow is chaotic with eddies","Turbulent flow moves in smooth parallel layers","Laminar flow moves in smooth layers; turbulent flow is chaotic with eddies","Viscosity has no effect on flow"], a:2, e:"Speed, obstacles and viscosity all affect pressure and flow." }
+  ]},
+  { id:"PHY1", name:"Physics 1", icon:"🚀", color:"#f472b6", desc:"Vectors, 2D motion, Newton's laws, work & energy (Q2)", qs:[
+    { q:"Which is a vector quantity?", o:["Speed","Mass","Displacement","Time"], a:2, e:"Displacement has both magnitude and direction." },
+    { q:"A ball is thrown horizontally from a 20 m cliff at 5 m/s (g = 10). Time to land?", o:["2 s","4 s","1 s","10 s"], a:0, e:"20 = ½·10·t² → t = 2 s; horizontal range = 10 m." },
+    { q:"Vectors 3 N east and 4 N north combine to…", o:["7 N","1 N","5 N","12 N"], a:2, e:"√(3² + 4²) = 5 N at about 53° north of east." },
+    { q:"Newton's second law is…", o:["F = ma","E = mc²","P = IV","v = d/t"], a:0, e:"Net force equals mass times acceleration." },
+    { q:"A 10 kg box is pushed 4 m with a 20 N force. Work done?", o:["40 J","80 J","200 J","5 J"], a:1, e:"W = Fd = 20 × 4 = 80 J." },
+    { q:"If that work took 5 s, the power is…", o:["16 W","80 W","400 W","0.06 W"], a:0, e:"P = W/t = 80/5 = 16 W." },
+    { q:"Which best states conservation of energy?", o:["Energy can be created by machines","Energy is lost as heat forever","Energy cannot be created or destroyed, only transformed","Energy only exists as kinetic energy"], a:2, e:"A falling object converts mgh into ½mv²." }
+  ]},
+  { id:"GMA", name:"Gen. Math", icon:"📐", color:"#fbbf24", desc:"Variables, percentage change, sequences, conversions", qs:[
+    { q:"Which is a discrete random variable?", o:["Height of students","Number of siblings","Weight of a bag","Time to run 100 m"], a:1, e:"Discrete = countable whole numbers. Height, weight and time are continuous." },
+    { q:"The price of a shirt rises from ₱400 to ₱500. Percentage change?", o:["+20%","+25%","+100%","−25%"], a:1, e:"(500 − 400)/400 × 100 = +25%." },
+    { q:"10th term of the arithmetic sequence 3, 7, 11, …?", o:["36","39","42","43"], a:1, e:"aₙ = 3 + (n−1)(4) = 3 + 9(4) = 39." },
+    { q:"Sum of the first 5 terms of 2, 6, 18, …?", o:["242","240","162","54"], a:0, e:"S₅ = 2(3⁵ − 1)/(3 − 1) = 242." },
+    { q:"Convert 30 °C to °F.", o:["86 °F","62 °F","303 °F","54 °F"], a:0, e:"(30 × 9/5) + 32 = 86 °F." },
+    { q:"Salary ₱22,000 with ₱2,000 deductions. Net pay?", o:["₱24,000","₱20,000","₱22,000","₱18,000"], a:1, e:"22,000 − 2,000 = 20,000." },
+    { q:"Is 4.2 seconds discrete or continuous?", o:["Discrete, because it is a decimal","Continuous, because time can take any value in a range","Discrete, because it is measured","Continuous, because it is a whole number"], a:1, e:"Time is measured, not counted." }
+  ]},
+  { id:"FMAT", name:"Finite Mathematics", icon:"✨", color:"#e879f9", desc:"The golden ratio and where it shows up", qs:[
+    { q:"The golden ratio φ is approximately…", o:["1.618","3.142","2.718","0.618"], a:0, e:"φ = (1 + √5)/2 ≈ 1.618." },
+    { q:"Which equation defines φ?", o:["φ² = φ + 1","φ = 2πr","φ² = 2φ − 1","φ + 1 = 2"], a:0, e:"Also 1/φ = φ − 1 ≈ 0.618." },
+    { q:"How is φ related to the Fibonacci sequence?", o:["The sum of terms equals φ","The ratio of consecutive terms approaches φ","Fibonacci terms are all even","φ appears only in geometry"], a:1, e:"34/21 ≈ 1.619 as the terms grow." },
+    { q:"A golden rectangle has length 10 cm. Its width is about…", o:["16.18 cm","6.18 cm","5.0 cm","8.09 cm"], a:1, e:"10 / 1.618 ≈ 6.18 cm." },
+    { q:"Which is a real-world appearance of the golden ratio?", o:["Spiral arrangements in sunflowers and nautilus shells","The speed of light","The periodic table order","Random dice rolls"], a:0, e:"Also art, architecture and body proportions." }
+  ]},
+  { id:"ECOM", name:"Effective Comm.", icon:"🗣️", color:"#34d399", desc:"Attitudes, assumptions, critical reading, contexts", qs:[
+    { q:"In a text, “attitude” refers to…", o:["The author's stance or feeling toward the subject","The length of the text","The number of citations","The font used"], a:0, e:"Shown through tone and word choice." },
+    { q:"An “assumption” is…", o:["A proven fact","Something taken for granted as true without proof","The title of a text","A counterargument"], a:1, e:"Writers often rely on unstated assumptions." },
+    { q:"What is the main point of a text?", o:["The first sentence","The central claim the writer wants you to accept","Every supporting detail","The longest paragraph"], a:1, e:"Find it from the title, intro, repeated ideas and conclusion." },
+    { q:"Which is a critical-reading strategy?", o:["Memorizing the whole text","Skipping the conclusion","Separating fact from opinion and checking for bias","Reading only the title"], a:2, e:"Also: check evidence, missing perspectives, and summarize in your own words." },
+    { q:"Academic communication differs from training communication because academic writing is…", o:["Procedural and step-based","Formal, evidence-based and cited, while training is practical and instructional","Only spoken","Always informal"], a:1, e:"Academic = argument + sources; training = procedures + demonstrations." }
+  ]},
+  { id:"MBKO", name:"Mabisang Kom.", icon:"🇵🇭", color:"#fb7185", desc:"Aralin 1–4: awdiyens, datos, salita, komunikasyon", qs:[
+    { q:"Ano ang tatlong sangkap ng tekstong akademiko?", o:["Awdiyens, layunin, konteksto","Pamagat, may-akda, petsa","Panimula, gitna, wakas","Tono, boses, damdamin"], a:0, e:"Nakabase dito ang tono at lawak ng teksto." },
+    { q:"Bakit mahalagang malaman ang awdiyens bago sumulat?", o:["Para mahaba ang teksto","Dahil dito nakabase ang tono, bokabularyo at lawak ng paliwanag","Para may pangalan ang sulat","Hindi ito mahalaga"], a:1, e:"Dapat tugma ang wika sa kaalaman ng mambabasa." },
+    { q:"Ano ang pakinabang ng pag-unawa sa datos sa talahanayan o grap?", o:["Napapadali ang paghambing at pagkuha ng konklusyon","Napapaganda ang kulay ng dokumento","Nababawasan ang datos","Hindi ito kailangan sa akademiko"], a:0, e:"Ginagamit ito bilang ebidensya sa tekstong akademiko at teknikal." },
+    { q:"Paano nahuhulaan ang kahulugan ng di-pamilyar na salita?", o:["Sa pamamagitan ng konteksto, unlapi/hulapi at ugat ng salita","Sa haba ng salita","Sa unang letra lamang","Sa bilang ng patinig"], a:0, e:"Makatutulong din ang diksyunaryo kung kailangan." },
+    { q:"Ano ang interaktibong komunikasyon?", o:["Isang-taong pagsasalita lamang","Dalawahan o pangkatang palitan ng mensahe gamit ang berbal at di-berbal na estratehiya","Pagsusulat ng sanaysay","Panonood ng pelikula"], a:1, e:"Nagpapalitan ng papel ang nagpadala at tumatanggap." }
+  ]},
+  { id:"KASA", name:"Kasaysayan", icon:"🏛️", color:"#f97316", desc:"Likas-kayang pag-unlad, UHC, R.A. 10931, 7279", qs:[
+    { q:"Ang likas-kayang pag-unlad ay…", o:["Pag-unlad na tumutugon sa pangangailangan ngayon nang hindi nasasakripisyo ang susunod na salinlahi","Mabilis na pag-unlad ng kompanya","Pag-unlad na walang pagsasaalang-alang sa kalikasan","Pagpaparami ng populasyon"], a:0, e:"Balanse ng ekonomiya, lipunan at kalikasan." },
+    { q:"Anong batas ang UHC (Universal Health Care)?", o:["R.A. 7279","R.A. 10931","R.A. 11223","R.A. 1425"], a:2, e:"R.A. 11223: access sa serbisyong pangkalusugan para sa lahat." },
+    { q:"Ano ang layunin ng R.A. 10931?", o:["Libreng tuition sa SUCs at malawak na access sa tertiary education","Pagbabawal sa pag-aaral","Pabahay sa lungsod","Kalusugan"], a:0, e:"Universal Access to Quality Tertiary Education Act." },
+    { q:"Ano ang sakop ng R.A. 7279?", o:["Urban Development and Housing Act","Free tuition","Universal health care","Agrarian reform"], a:0, e:"Pabahay para sa mahihirap, at proteksyon laban sa iligal na demolisyon." },
+    { q:"Paano tumugon ang mga Pilipino sa panahon ng kolonyalismong Espanyol?", o:["Pag-aalsa at kilusang nasyonalista tulad ng Katipunan","Buong pagsuko","Paglipat sa ibang bansa","Walang reaksyon"], a:0, e:"Halimbawa rin ang Kilusang Propaganda at si José Rizal." },
+    { q:"Ang pagsasarili ng Pilipinas (1946) ay nagsimula ng…", o:["Pagbuo muli ng ekonomiya at pagharap sa mga hamon tulad ng kahirapan at korapsyon","Walang hamon","Pagkawala ng kultura","Muling pananakop"], a:0, e:"Patuloy na hinaharap ang mga hamon sa pagsasarili." }
+  ]},
+  { id:"LACS", name:"Life & Career", icon:"🌱", color:"#84cc16", desc:"Human development, relationships, workplace skills", qs:[
+    { q:"Four aspects of human development?", o:["Physiological, psychosocial, emotional, cognitive","Height, weight, age, color","Reading, writing, math, science","Only physical"] , a:0, e:"Naturingang mga pangunahing aspeto ng pag-unlad ng tao." },
+    { q:"Difference between psychosocial and emotional development?", o:["Psychosocial: relationships & identity in society; emotional: understanding and managing feelings","They are identical","Psychosocial is physical; emotional is mental","Emotional only happens at birth"], a:0, e:"Magkaugnay ngunit magkaiba ang pokus." },
+    { q:"Why do rights and duties matter in the workplace?", o:["They ensure fair treatment, safety and respect, and reduce conflict","They are only for managers","They increase workload","They are optional"], a:0, e:"Malinaw na karapatan at tungkulin = mas kaunting tunggalian." },
+    { q:"Loyalty vs mobility at work: what's the trade-off?", o:["Loyalty gives stability and trust; mobility gives new skills and growth","Loyalty always pays more","Mobility always fails","They are the same"], a:0, e:"Ang bawat isa ay may kalakasan at panganib." }
+  ]}
+];
+
+const ACH = [
+  { id:"first",   icon:"🐣", name:"First Steps",  desc:"Play your first level" },
+  { id:"perfect", icon:"💯", name:"Flawless",     desc:"Finish a level with 100% accuracy" },
+  { id:"combo5",  icon:"🔥", name:"On Fire",      desc:"Reach a 5-answer streak" },
+  { id:"boss",    icon:"👑", name:"Boss Slayer",  desc:"Clear the Gen. Science midterm level" },
+  { id:"scholar", icon:"🎓", name:"Scholar",      desc:"Play every subject at least once" },
+  { id:"speed",   icon:"⚡", name:"Speed Demon",  desc:"5 fast correct answers in one run" }
+];
+
+/* ================= STATE ================= */
+const SAVE_KEY = "cleQuest.v1";
+let save = { xp: 0, best: {}, stars: {}, ach: [], muted: false };
+try { const raw = localStorage.getItem(SAVE_KEY); if (raw) save = Object.assign(save, JSON.parse(raw)); } catch(e) {}
+function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch(e) {} }
+
+let run = null;
+let timerId = null;
+let lock = false;
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+
+/* ================= SOUND ================= */
+function beep(kind){
+  if (save.muted) return;
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    beep.ctx = beep.ctx || new Ctx();
+    const ctx = beep.ctx;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    if (kind === "ok"){ o.type = "sine"; o.frequency.value = 720; }
+    else if (kind === "bad"){ o.type = "sawtooth"; o.frequency.value = 170; }
+    else if (kind === "win"){ o.type = "triangle"; o.frequency.value = 990; }
+    else { o.type = "square"; o.frequency.value = 420; }
+    g.gain.setValueAtTime(0.05, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+    o.start(); o.stop(ctx.currentTime + 0.26);
+  }catch(e){}
+}
+
+/* ================= UI HELPERS ================= */
+function show(id){ $$(".screen").forEach(el => el.classList.toggle("active", el.id === id)); window.scrollTo(0,0); }
+function stars(n){ return [0,1,2].map(i => i < n ? "★" : "☆").join(""); }
+function playerLevel(){ return Math.max(1, Math.floor(Math.sqrt(save.xp / 250)) + 1); }
+function renderChip(){
+  $("#playerChip").innerHTML = "Lv <b>" + playerLevel() + "</b> · <b>" + save.xp.toLocaleString() + "</b> XP";
+  $("#muteBtn").textContent = save.muted ? "🔇" : "🔊";
+}
+function toast(msg){
+  const d = document.createElement("div");
+  d.className = "toast"; d.innerHTML = msg;
+  $("#toastWrap").appendChild(d);
+  setTimeout(() => d.remove(), 3200);
+}
+function unlock(id){
+  if (save.ach.includes(id)) return;
+  const a = ACH.find(x => x.id === id);
+  if (!a) return;
+  save.ach.push(id); persist();
+  toast("🏆 Achievement unlocked: <b>" + a.name + "</b>");
+  beep("win");
+  renderAch();
+}
+function renderAch(){
+  const g = $("#achGrid");
+  g.innerHTML = "";
+  ACH.forEach(a => {
+    const on = save.ach.includes(a.id);
+    const d = document.createElement("div");
+    d.className = "ach" + (on ? " on" : "");
+    d.innerHTML = '<span class="ic">' + a.icon + '</span><div><b>' + a.name + '</b><small>' + a.desc + '</small></div>';
+    g.appendChild(d);
+  });
+}
+
+/* ================= HOME / LEVELS ================= */
+function renderLevels(){
+  const grid = $("#levelGrid");
+  grid.innerHTML = "";
+  LEVELS.forEach(lv => {
+    const best = save.best[lv.id] || 0;
+    const st = save.stars[lv.id] || 0;
+    const c = document.createElement("button");
+    c.className = "level-card";
+    c.style.setProperty("--accent", lv.color);
+    c.innerHTML =
+      (lv.boss ? '<span class="badge-boss">BOSS</span>' : '') +
+      '<span class="lv-icon">' + lv.icon + '</span>' +
+      '<span class="lv-name" style="color:' + lv.color + '">' + lv.name + '</span>' +
+      '<span class="lv-desc">' + lv.desc + '</span>' +
+      '<span class="lv-meta"><span class="stars">' + stars(st) + '</span><span>' + (best ? "best " + best.toLocaleString() + " pts" : "not played") + '</span></span>';
+    c.onclick = () => startLevel(lv.id);
+    grid.appendChild(c);
+  });
+}
+
+/* ================= GAME ================= */
+function startLevel(id){
+  const lv = LEVELS.find(l => l.id === id);
+  run = {
+    lv, qs: lv.qs.slice(), i: -1, score: 0, streak: 0, bestStreak: 0,
+    hearts: 3, correct: 0, answered: 0, fast: 0, timePerQ: lv.boss ? 25 : 30
+  };
+  unlock("first");
+  show("screen-game");
+  $("#gameTitle").textContent = lv.icon + " " + lv.name;
+  $("#gameTitle").style.color = lv.color;
+  next();
+}
+
+function updateHUD(){
+  const h = $("#hearts");
+  h.innerHTML = [0,1,2].map(i => '<span class="heart' + (i < run.hearts ? '' : ' lost') + '">❤️</span>').join("");
+  $("#score").textContent = run.score.toLocaleString();
+  const mult = 1 + Math.min(2, Math.floor(Math.max(0, run.streak - 1) / 3));
+  $("#streak").textContent = run.streak >= 3 ? "🔥 x" + mult + " (" + run.streak + ")" : (run.streak > 0 ? "🔥 " + run.streak : "");
+  $("#qProgress").textContent = Math.min(run.i + 1, run.qs.length) + "/" + run.qs.length;
+  $("#progressBar").style.width = ((run.i) / run.qs.length * 100) + "%";
+}
+
+function next(){
+  if (!run) return;
+  run.i++;
+  if (run.i >= run.qs.length){ finish(true); return; }
+  lock = false;
+  const q = run.qs[run.i];
+  $("#feedback").className = "feedback";
+  $("#feedback").innerHTML = "";
+  $("#qcount").textContent = "Question " + (run.i + 1) + " of " + run.qs.length;
+  $("#qText").textContent = q.q;
+  const box = $("#answers");
+  box.innerHTML = "";
+  q.o.forEach((txt, idx) => {
+    const b = document.createElement("button");
+    b.className = "ans";
+    b.innerHTML = '<span class="key">' + "ABCD"[idx] + '</span><span>' + txt + '</span>';
+    b.onclick = () => answer(idx);
+    box.appendChild(b);
+  });
+  updateHUD();
+  startTimer();
+}
+
+function startTimer(){
+  stopTimer();
+  const total = run.timePerQ * 10;
+  run.timeLeft = total;
+  const bar = $("#timerBar");
+  bar.style.width = "100%";
+  bar.style.background = "linear-gradient(90deg,#34d399,#22d3ee)";
+  $("#timerText").textContent = run.timePerQ;
+  timerId = setInterval(() => {
+    run.timeLeft--;
+    const pct = Math.max(0, run.timeLeft / total * 100);
+    bar.style.width = pct + "%";
+    bar.style.background = pct > 50
+      ? "linear-gradient(90deg,#34d399,#22d3ee)"
+      : pct > 25
+        ? "linear-gradient(90deg,#fbbf24,#f59e0b)"
+        : "linear-gradient(90deg,#f87171,#ef4444)";
+    $("#timerText").textContent = Math.ceil(run.timeLeft / 10);
+    if (run.timeLeft <= 0){ stopTimer(); timeout(); }
+  }, 100);
+}
+function stopTimer(){ if (timerId){ clearInterval(timerId); timerId = null; } }
+
+function popScore(text, color){
+  const s = document.createElement("div");
+  s.className = "floatScore";
+  s.style.color = color;
+  s.textContent = text;
+  $("#card").appendChild(s);
+  setTimeout(() => s.remove(), 1000);
+}
+
+function answer(idx){
+  if (lock) return;
+  lock = true;
+  stopTimer();
+  const q = run.qs[run.i];
+  const btns = $$("#answers .ans");
+  btns.forEach(b => b.disabled = true);
+  const ok = idx === q.a;
+  btns[q.a].classList.add("correct");
+  if (!ok) btns[idx].classList.add("wrong");
+  run.answered++;
+
+  if (ok){
+    run.correct++;
+    run.streak++;
+    run.bestStreak = Math.max(run.bestStreak, run.streak);
+    const mult = 1 + Math.min(2, Math.floor((run.streak - 1) / 3));
+    const secsLeft = Math.round(run.timeLeft / 10);
+    const gained = 100 * mult + secsLeft * 5;
+    run.score += gained;
+    if (secsLeft >= run.timePerQ - 5) run.fast++;
+    popScore("+" + gained, "#34d399");
+    beep("ok");
+    feedback(true, q.e);
+    if (run.streak >= 5) unlock("combo5");
+  } else {
+    run.streak = 0;
+    run.hearts--;
+    beep("bad");
+    const card = $("#card");
+    card.classList.add("shake");
+    setTimeout(() => card.classList.remove("shake"), 420);
+    feedback(false, q.e);
+  }
+  updateHUD();
+}
+
+function timeout(){
+  if (lock) return;
+  lock = true;
+  const q = run.qs[run.i];
+  const btns = $$("#answers .ans");
+  btns.forEach(b => b.disabled = true);
+  btns[q.a].classList.add("correct");
+  run.hearts--;
+  run.streak = 0;
+  run.answered++;
+  beep("bad");
+  feedback(false, "⏰ Time's up! " + q.e);
+  updateHUD();
+}
+
+function feedback(ok, why){
+  const fb = $("#feedback");
+  fb.className = "feedback show " + (ok ? "ok" : "bad");
+  const dead = run.hearts <= 0;
+  fb.innerHTML =
+    '<div class="fb-head">' + (ok ? "✅ Correct!" : "❌ Not quite") + '</div>' +
+    '<div class="fb-why">' + why + '</div>' +
+    '<div class="fb-foot"><button class="btn" id="nextBtn">' + (dead ? "See results" : "Next ▸") + '</button></div>';
+  $("#nextBtn").onclick = () => {
+    if (dead) finish(false);
+    else next();
+  };
+}
+
+function finish(win){
+  stopTimer();
+  const lv = run.lv;
+  const total = run.qs.length;
+  const acc = total ? run.correct / total : 0;
+  const st = win ? (acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : acc >= 0.5 ? 1 : 0) : 0;
+
+  save.xp += run.score;
+  if (win){
+    save.best[lv.id] = Math.max(save.best[lv.id] || 0, run.score);
+    save.stars[lv.id] = Math.max(save.stars[lv.id] || 0, st);
+  }
+  persist();
+
+  if (win && acc === 1) unlock("perfect");
+  if (win && lv.boss) unlock("boss");
+  if (run.fast >= 5) unlock("speed");
+  if (LEVELS.every(l => (save.best[l.id] || 0) > 0)) unlock("scholar");
+
+  $("#resEmoji").textContent = win ? (st === 3 ? "🏆" : "🎉") : "💀";
+  $("#resTitle").textContent = win ? (lv.name + " cleared!") : "Game Over";
+  $("#resStars").textContent = win ? stars(st) : "☆☆☆";
+  $("#resScore").textContent = run.score.toLocaleString();
+  $("#resAcc").textContent = Math.round(acc * 100) + "%";
+  $("#resStreak").textContent = run.bestStreak;
+  $("#resXP").textContent = save.xp.toLocaleString();
+
+  $("#notesBox").innerHTML = lv.id === "GENS"
+    ? '<details class="notes"><summary>📘 Quick notes: cellular respiration</summary>' +
+      '<table><tr><th>Stage</th><th>Location</th><th>Per glucose</th></tr>' +
+      '<tr><td>Glycolysis</td><td>Cytosol</td><td>2 ATP net, 2 NADH, 2 pyruvate</td></tr>' +
+      '<tr><td>Pyruvate oxidation</td><td>Mitochondrial matrix</td><td>2 NADH, 2 CO₂</td></tr>' +
+      '<tr><td>Krebs cycle</td><td>Mitochondrial matrix</td><td>2 ATP, 6 NADH, 2 FADH₂, 4 CO₂</td></tr>' +
+      '<tr><td>ETC + chemiosmosis</td><td>Inner membrane</td><td>~26–28 ATP, O₂ → H₂O</td></tr></table></details>'
+    : "";
+
+  if (win) confetti();
+  beep(win ? "win" : "bad");
+  renderChip();
+  show("screen-result");
+}
+
+function confetti(){
+  const wrap = $("#confetti");
+  wrap.innerHTML = "";
+  const emojis = ["🎉","✨","⭐","💫","🟢","🟣","🔷"];
+  for (let i = 0; i < 42; i++){
+    const s = document.createElement("span");
+    s.className = "conf";
+    s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.animationDuration = (2 + Math.random() * 1.8) + "s";
+    s.style.animationDelay = (Math.random() * 0.6) + "s";
+    s.style.fontSize = (0.8 + Math.random() * 1.2) + "rem";
+    wrap.appendChild(s);
+  }
+  setTimeout(() => { wrap.innerHTML = ""; }, 4200);
+}
+
+/* ================= EVENTS ================= */
+$("#playBtn").onclick = () => { renderLevels(); show("screen-levels"); };
+$("#achBtn").onclick = () => {
+  const p = $("#achPanel");
+  p.style.display = p.style.display === "none" ? "block" : "none";
+  renderAch();
+};
+$("#backHome1").onclick = () => show("screen-home");
+$("#levelsBtn").onclick = () => { renderLevels(); show("screen-levels"); };
+$("#againBtn").onclick = () => startLevel(run.lv.id);
+$("#muteBtn").onclick = () => { save.muted = !save.muted; persist(); renderChip(); };
+
+document.addEventListener("keydown", (e) => {
+  if (!$("#screen-game").classList.contains("active")) return;
+  if (e.key === "Enter"){
+    const nb = $("#nextBtn");
+    if (nb) { e.preventDefault(); nb.click(); }
+    return;
+  }
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 4 && !lock){
+    const btn = $$("#answers .ans")[n - 1];
+    if (btn) btn.click();
+  }
+});
+
+/* ================= INIT ================= */
+renderChip();
+renderAch();
+</script>
+</body>
+</html>
