@@ -54,6 +54,7 @@
   .sectionHead h2{margin:0; font-size:1.32rem}
   .sectionHead .hint{color:var(--muted); font-size:.85rem}
   .levels{display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:14px}
+  .practice{display:flex; gap:8px; align-items:center; color:var(--muted); font-size:.85rem; margin:0 2px 14px; cursor:pointer; user-select:none}
   .level-card{text-align:left; cursor:pointer; border-radius:18px; padding:15px; color:var(--ink);
     background:linear-gradient(180deg,var(--panel),rgba(18,26,51,.55)); border:1px solid var(--line);
     position:relative; overflow:hidden; transition:.15s; display:flex; flex-direction:column; gap:6px; font:inherit}
@@ -84,6 +85,8 @@
 
   .card{background:linear-gradient(180deg,#151f3d,#101731); border:1px solid var(--line); border-radius:18px; padding:16px; margin-top:14px; box-shadow:0 20px 50px rgba(0,0,0,.3)}
   .qcount{font-size:.74rem; letter-spacing:1.5px; color:var(--muted); text-transform:uppercase; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px}
+  .quit{background:none; border:1px solid var(--line); color:var(--muted); border-radius:8px; padding:2px 8px; font:inherit; font-size:.7rem; letter-spacing:1px; cursor:pointer; text-transform:uppercase}
+  .quit:hover{color:var(--ink); border-color:var(--accent)}
   .qtext{font-size:clamp(1rem,2.2vw,1.22rem); font-weight:800; margin:0 0 12px; line-height:1.4}
   .answers{display:grid; gap:8px}
   @media(min-width:720px){ .answers{grid-template-columns:1fr 1fr} }
@@ -104,7 +107,7 @@
   .fb-why{color:#cdd6f5; font-size:.92rem; line-height:1.5}
   .fb-foot{display:flex; justify-content:flex-end; margin-top:8px}
   .blockPrompt{display:none; margin-top:10px; font-weight:900; letter-spacing:1px; color:var(--gold); animation:pulse .5s infinite alternate}
-  .blockPrompt.on{display:block}
+  .blockPrompt.on{display:block; cursor:pointer; user-select:none}
   @keyframes pulse{from{opacity:.55} to{opacity:1}}
 
   .resultWrap{text-align:center; padding:16px 0}
@@ -144,12 +147,19 @@
       <div class="swatches" id="swatches"></div>
       <div class="row"><button class="btn big" id="playBtn">⚔ Fight</button></div>
     </div>
-    <p class="footer-note">Keyboard: <kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Space</kbd> block / continue</p>
+    <p class="footer-note">
+      <a href="quiz.html" style="color:#22d3ee; text-decoration:none">🕹 Classic quiz</a>
+      &nbsp;·&nbsp;
+      <a href="printable-study-pack.html" style="color:#22d3ee; text-decoration:none">🖨 Printable study pack</a>
+      <br><br>
+      Keyboard: <kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Space</kbd> block / continue
+    </p>
   </section>
 
   <!-- LEVELS -->
   <section class="screen" id="screen-levels">
     <div class="sectionHead"><h2>Choose your opponent</h2><span class="hint">11 STEM C</span></div>
+    <label class="practice"><input type="checkbox" id="practiceMode"> Practice mode &mdash; no damage, no score saved</label>
     <div class="levels" id="levelGrid"></div>
     <div class="row" style="margin-top:22px"><button class="btn ghost" id="backHome1">← Home</button></div>
   </section>
@@ -172,10 +182,10 @@
       <div class="flash" id="flash"></div>
     </div>
     <div class="card" id="card">
-      <div class="qcount"><span id="qcount"></span><span id="roundInfo"></span></div>
+      <div class="qcount"><span id="qcount"></span><span style="display:flex;gap:10px;align-items:center"><span id="roundInfo"></span><button class="quit" id="quitBtn" title="Quit battle">✕ quit</button></span></div>
       <h3 class="qtext" id="qText"></h3>
       <div class="answers" id="answers"></div>
-      <div class="blockPrompt" id="blockPrompt">🛡 SPACE TO BLOCK!</div>
+      <div class="blockPrompt" id="blockPrompt" role="button" tabindex="0">🛡 BLOCK! (tap or Space)</div>
       <div class="feedback" id="feedback"></div>
     </div>
   </section>
@@ -431,7 +441,7 @@ function update(dt){
     c.stateT += dt;
     if (c.state === "attack"){
       const p = clamp(c.stateT / 0.9, 0, 1);
-      c.x = c.homeX + Math.sin(p * Math.PI) * 120 * c.dashDir;
+      c.x = c.homeX + Math.sin(p * Math.PI) * (c.dashDist || 120) * c.dashDir;
       if (p >= 1){ c.state = "idle"; c.stateT = 0; c.x = c.homeX; }
     } else if (c.state === "hit"){
       c.x = c.homeX - Math.sin(clamp(c.stateT / 0.5, 0, 1) * Math.PI) * 26 * c.dashDir;
@@ -657,18 +667,21 @@ function addText(text, x, y, color, size){
 
 /* ================= BATTLE ================= */
 let fightId = 0;
+let lastLevelId = null;
 const BLOCK_WINDOW = 900;   // ms from wrong answer to impact
 const ATTACK_MS = 420;
 
 function startBattle(levelId){
   const lv = LEVELS.find(l => l.id === levelId);
+  lastLevelId = lv.id;
   const foeInfo = FOES[lv.id] || { name: "Rival" };
   fightId++;
   fight = {
     id: fightId, lv, qs: lv.qs.slice(), i: -1, combo: 0, bestCombo: 0,
     correct: 0, answered: 0, score: 0, busy: true,
     baseDmg: Math.max(12, Math.round(100 / Math.ceil(lv.qs.length * 0.55))),
-    blockable: false, blocked: false
+    blockable: false, blocked: false,
+    practice: $("#practiceMode").checked
   };
   hero = makeFighter({ x: 250, homeX: 250, facing: 1, color: save.color, scale: 1.5, name: "YOU" });
   foe = makeFighter({
@@ -745,6 +758,7 @@ function answer(idx){
 
 function heroAttack(dmg, crit){
   hero.state = "attack"; hero.stateT = 0; hero.dashDir = 1;
+  hero.dashDist = Math.max(120, Math.abs(foe.x - hero.x) - 90);
   setTimeout(() => {
     if (!fight || fight.id !== fightId) return;
     applyHit(hero, foe, dmg, crit, "#22d3ee");
@@ -755,14 +769,25 @@ function foeAttack(){
   fight.blockable = true;
   fight.blocked = false;
   foe.state = "attack"; foe.stateT = 0; foe.dashDir = -1;
+  foe.dashDist = Math.max(120, Math.abs(hero.x - foe.x) - 90);
   $("#blockPrompt").classList.add("on");
   setTimeout(() => {
     if (!fight || fight.id !== fightId) return;
     fight.blockable = false;
     $("#blockPrompt").classList.remove("on");
     if (fight.blocked) applyHit(foe, hero, 8, false, "#fbbf24", "🛡 BLOCKED");
+    else if (fight.practice) applyHit(foe, hero, 0, false, "#94a3b8", "PRACTICE");
     else applyHit(foe, hero, 34, false, "#f87171");
   }, BLOCK_WINDOW);
+}
+
+function tryBlock(){
+  if (!fight || !fight.blockable || fight.blocked) return;
+  fight.blocked = true;
+  hero.state = "block"; hero.stateT = 0;
+  $("#blockPrompt").textContent = "🛡 BLOCKED!";
+  beep("block");
+  setTimeout(() => { const el = $("#blockPrompt"); if (el) el.textContent = "🛡 BLOCK! (tap or Space)"; }, 400);
 }
 
 function applyHit(attacker, defender, dmg, crit, color, label){
@@ -819,12 +844,14 @@ function endBattle(win){
   const st = win ? (acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : acc >= 0.5 ? 1 : 0) : 0;
   const score = Math.round(f.correct * 100 * (1 + f.bestCombo * 0.05)) + (win ? Math.round(hero.hp) * 2 : 0);
 
-  save.xp += score;
-  if (win){
-    save.best[lv.id] = Math.max(save.best[lv.id] || 0, score);
-    save.stars[lv.id] = Math.max(save.stars[lv.id] || 0, st);
+  if (!f.practice){
+    save.xp += score;
+    if (win){
+      save.best[lv.id] = Math.max(save.best[lv.id] || 0, score);
+      save.stars[lv.id] = Math.max(save.stars[lv.id] || 0, st);
+    }
+    persist();
   }
-  persist();
 
   if (win){
     hero.state = "victory"; hero.stateT = 0;
@@ -904,21 +931,21 @@ function renderLevels(){
 $("#playBtn").onclick = () => { renderLevels(); show("screen-levels"); };
 $("#backHome1").onclick = () => show("screen-home");
 $("#levelsBtn").onclick = () => { renderLevels(); show("screen-levels"); };
-$("#againBtn").onclick = () => startBattle(fight ? fight.lv.id : LEVELS[0].id);
+$("#againBtn").onclick = () => startBattle(lastLevelId || LEVELS[0].id);
 $("#muteBtn").onclick = () => { save.muted = !save.muted; persist(); renderChip(); };
+$("#quitBtn").onclick = () => {
+  fight = null;
+  stopLoop();
+  renderLevels();
+  show("screen-levels");
+};
+$("#blockPrompt").onclick = tryBlock;
 
 document.addEventListener("keydown", (e) => {
   if (!$("#screen-battle").classList.contains("active")) return;
   if (e.code === "Space"){
     e.preventDefault();
-    if (fight && fight.blockable && !fight.blocked){
-      fight.blocked = true;
-      hero.state = "block"; hero.stateT = 0;
-      $("#blockPrompt").textContent = "🛡 BLOCKED!";
-      beep("block");
-      setTimeout(() => { if ($("#blockPrompt")) $("#blockPrompt").textContent = "🛡 SPACE TO BLOCK!"; }, 400);
-      return;
-    }
+    if (fight && fight.blockable && !fight.blocked){ tryBlock(); return; }
     const nb = $("#nextBtn");
     if (nb){ nb.click(); return; }
   }
